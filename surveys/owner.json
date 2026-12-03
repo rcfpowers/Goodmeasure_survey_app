@@ -1,18 +1,15 @@
 {
   "id": "owner",
-  "version": "OS-0.2",
+  "version": "OS-0.3",
   "title": "Owner survey",
-  "minutes": 25,
+  "minutes": 15,
   "autosave": true,
   "contactsForm": "owner",
-  "scales": {
-    "method": ["Never", "Rarely", "Sometimes", "Usually", "Always"]
-  },
   "intro": {
     "heading": "Owner survey for {venue}",
     "paragraphs": [
-      "This takes about 25 minutes. Your answers save on this device as you go, so you can stop and come back on the same link.",
-      "Each question says which period it covers: mostly the last 90 days, sometimes the last 12 months.",
+      "This takes about 15 minutes. Your answers save on this device as you go, so you can stop and come back on the same link.",
+      "Each question says which period it covers: last week, the last 90 days or the last 12 months.",
       "Estimates are fine. Under each figure, tell us whether it’s from your records or an estimate, or choose “Don’t know”. A gap never counts against the venue.",
       "On the visit, the assessor will look at a few of the records behind these figures with you, on screen. Nothing needs to be exported."
     ]
@@ -28,50 +25,32 @@
   "sections": [
     {
       "title": "Venue profile",
-      "intro": "A few questions about the venue as it is now.",
       "questions": [
-        { "id": "O1", "measure": "Social role", "type": "multi", "max": 2, "text": "What do people mainly come here for?", "help": "Pick up to two.", "options": [
-          "Retreat: somewhere to unwind or get away",
-          "Table: a meal or drinks out",
-          "Local: a regular neighbourhood drop-in",
-          "Meeting place: to meet friends, family or colleagues",
-          "Clubhouse: a group or community that belongs here",
-          "Cultural space: music, performance, art or events"
-        ] },
-        { "id": "O2", "measure": "P3", "type": "text", "text": "What are your advertised opening days and hours each week?", "help": "For example: Tue to Sat 12:00 to 23:00, Sun 12:00 to 18:00." },
-        { "id": "O3", "measure": "I6", "type": "number", "source": true, "text": "Over the last 90 days, roughly how many customers did you serve in a typical week?", "help": "If you take bookings, covers are fine. If not, count people through the door." },
+        { "id": "O3", "measure": "I6", "type": "number", "source": true, "text": "Last week, how many customers did you serve?", "help": "Use the last full week, Monday to Sunday. If you take bookings, covers are fine; if not, count people through the door." },
+        { "id": "O3b", "measure": "I6", "type": "single", "text": "Compared with a usual week, was last week:", "options": ["Busier than usual", "About usual", "Quieter than usual"] },
         { "id": "O4", "measure": "C1, C2, C5", "type": "fields", "source": true, "text": "How many people work here now, by contract?", "help": "Count each person once, by their main contract. Include managers; leave yourself out if you’re the owner.", "fields": [
           { "key": "ft", "label": "Permanent full-time", "kind": "number" },
           { "key": "pt", "label": "Permanent part-time", "kind": "number" },
           { "key": "zero", "label": "Zero or variable hours", "kind": "number" },
           { "key": "agency", "label": "Agency or contracted", "kind": "number" }
-        ] },
-        { "id": "O24", "measure": "E2", "type": "fields", "source": true, "text": "How many seats do you have, and how many suit guests on their own or mixing?", "help": "For example, bar stools or communal tables.", "fields": [
-          { "key": "total", "label": "Seats in total", "kind": "number" },
-          { "key": "solo", "label": "Seats that suit solo guests or mixing", "kind": "number" }
         ] }
       ]
     },
     {
       "title": "Pay and hours",
-      "intro": "“Staff” means the people you counted in the last question.",
+      "intro": "“Staff” means the people you counted on the previous page.",
       "questions": [
         { "id": "O5", "measure": "C1", "type": "money", "unit": "per hour", "source": true, "text": "What is the lowest hourly rate you pay any employee aged 21 or over, before tips?", "help": "For salaried staff, divide yearly pay by yearly contracted hours." },
-        { "id": "O6", "measure": "C1", "type": "number", "source": true, "text": "How many staff are paid at or above the real Living Wage, before tips?", "help": "The real Living Wage is the voluntary rate set by the Living Wage Foundation, higher than the legal minimum and higher again in London. The current rates are at livingwage.org.uk." },
-        { "id": "O9", "measure": "C1, C2", "type": "number", "source": true, "text": "How many staff have a guaranteed minimum number of hours in their contract?" },
-        { "id": "O7", "measure": "C1", "type": "percent", "source": true, "alts": ["We don’t take tips or service charge"], "text": "In the last 90 days, what share of tips and service charge went to staff?", "help": "Include card tips and service charge. Cash tips kept by individual staff can be left out." },
+        { "id": "O9", "measure": "C1, C2", "type": "percent", "source": true, "text": "What share of staff have a guaranteed minimum number of hours in their contract?" },
         { "id": "O8", "measure": "C1", "type": "single", "text": "Is your tips policy written down where all staff can see it?", "options": ["Yes", "Written down, but not shared with all staff", "Not written down", "We don’t take tips or service charge"] },
         { "id": "O10", "measure": "C2", "type": "number", "unit": "days", "source": true, "text": "How many days ahead do you usually publish the rota?" },
-        { "id": "O11", "measure": "C2", "type": "scale", "scale": "method", "extra": ["We haven’t cancelled any shifts"], "text": "In the last 90 days, when you cancelled a shift with less than 48 hours’ notice, how often did you pay the staff member for it?" }
+        { "id": "O11", "measure": "C2", "type": "single", "text": "When a shift is cancelled at short notice, what usually happens with pay?", "help": "Short notice means less than 48 hours before the shift starts.", "options": ["Staff are paid for the full shift", "Staff are paid for part of the shift", "Staff aren’t paid for it", "It varies", "We haven’t cancelled shifts at short notice"] }
       ]
     },
     {
       "title": "Safety",
       "questions": [
-        { "id": "O12", "measure": "C3", "type": "fields", "source": true, "text": "In the last 12 months, how many staff incidents or accidents were recorded, and how many of those have a recorded action?", "fields": [
-          { "key": "recorded", "label": "Incidents or accidents recorded", "kind": "number" },
-          { "key": "actioned", "label": "Of those, with a recorded action", "kind": "number" }
-        ] },
+        { "id": "O12", "measure": "C3", "type": "percent", "source": true, "alts": ["No incidents or accidents recorded"], "text": "In the last 12 months, what share of staff incidents or accidents have a recorded response?", "help": "A recorded response is a written note of what was done, such as a repair, a change to training or a follow-up with the person involved." },
         { "id": "O13", "measure": "C3", "type": "single", "text": "Do you have a written policy on harassment at work?", "options": ["Yes", "No", "It’s being written"] },
         { "id": "O13b", "measure": "C3, C6", "type": "single", "text": "Who can staff report harassment to, other than their line manager?", "options": ["Someone outside the business, such as an HR service or helpline", "Someone else inside the business", "No one else at the moment"] },
         { "id": "O14", "measure": "C3", "type": "multi", "text": "What do you provide for staff getting home after late shifts?", "help": "Select any that apply.", "options": ["Paid taxi", "Contribution to travel", "Agreed safe route or buddy system", "Something else", "Nothing formal", "We don’t have late shifts"], "exclusive": ["Nothing formal", "We don’t have late shifts"], "other": "Something else" }
@@ -80,7 +59,10 @@
     {
       "title": "Training and development",
       "questions": [
-        { "id": "O15", "measure": "C4", "type": "number", "unit": "hours", "source": true, "text": "How many hours of paid training does a new starter get in their first month?" },
+        { "id": "O15", "measure": "C4", "type": "fields", "source": true, "text": "How many hours of training does a new starter get in their first month?", "help": "Include shadow shifts, induction and online modules. Leave a box blank if it doesn’t apply.", "fields": [
+          { "key": "paid", "label": "Paid training hours", "kind": "number" },
+          { "key": "unpaid", "label": "Unpaid training hours", "kind": "number" }
+        ] },
         { "id": "O16", "measure": "C4", "type": "number", "source": true, "text": "In the last 12 months, how many staff completed any job or safety training?" },
         { "id": "O17", "measure": "C5", "type": "number", "source": true, "text": "In the last 12 months, how many people left?", "help": "Include seasonal and agency staff who worked regular shifts." },
         { "id": "O18", "measure": "C5", "type": "number", "source": true, "text": "In the last 12 months, how many internal promotions were there?" },
@@ -92,48 +74,21 @@
     {
       "title": "Your guests",
       "questions": [
-        { "id": "O22", "measure": "E1", "type": "fields", "source": true, "text": "In the last 90 days, how many complaints did you receive, and how many of those got a reply within seven days?", "fields": [
-          { "key": "received", "label": "Complaints received", "kind": "number" },
-          { "key": "replied", "label": "Of those, replied to within seven days", "kind": "number" }
-        ] },
+        { "id": "O22", "measure": "E1", "type": "single", "text": "On average, how long does it take you to reply to a complaint?", "help": "Include complaints made in person, by email, by phone or in online reviews.", "options": ["The same day", "1 to 2 days", "3 to 7 days", "More than a week", "We don’t track this"] },
         { "id": "O23", "measure": "E1", "type": "multi", "text": "How do staff know whether a guest is a regular or here for the first time?", "help": "Select any that apply.", "options": ["Booking notes", "Pre-shift briefing", "Staff memory", "Something else", "We don’t track this"], "exclusive": "We don’t track this", "other": "Something else" },
         { "id": "O25", "measure": "E3", "type": "single", "text": "Is there a quieter area, or a quieter time each day?", "options": ["Yes, an area", "Yes, a time", "Both", "No"] },
-        { "id": "O26", "measure": "E3", "type": "multi", "text": "How do you manage music volume?", "help": "Select any that apply.", "options": ["A sound limiter", "Set levels for different times of day", "Staff judge it on the night", "We don’t play music"], "exclusive": "We don’t play music" },
-        { "id": "O27", "measure": "E4", "type": "fields", "source": true, "text": "In the last 90 days, how many guest incidents and refusals did you record?", "help": "Count what’s in your incident or refusals log.", "fields": [
-          { "key": "incidents", "label": "Guest incidents", "kind": "number" },
-          { "key": "refusals", "label": "Refusals", "kind": "number" }
-        ] },
-        { "id": "O28", "measure": "E4", "type": "multi", "text": "Which safety schemes are you part of?", "help": "Select any that apply.", "options": ["Ask for Angela", "Best Bar None", "Women’s Night Safety Charter", "Pubwatch", "Other", "None"], "exclusive": "None", "other": "Other" },
-        { "id": "O29", "measure": "E5", "type": "fields", "source": true, "text": "How many alcohol-free or low-alcohol drinks are on the menu, and what does the cheapest alcohol-free adult drink cost?", "help": "Adult drinks means drinks other than soft drinks and juices, such as alcohol-free beer or mocktails.", "fields": [
-          { "key": "count", "label": "Alcohol-free or low-alcohol drinks", "kind": "number" },
-          { "key": "af", "label": "Cheapest alcohol-free adult drink", "kind": "money" }
-        ] },
+        { "id": "O26", "measure": "E3, P4", "type": "multi", "text": "How do you manage noise, for guests and for neighbours?", "help": "Select any that apply.", "options": ["A sound limiter", "Set music levels for different times of day", "Staff judge it on the night", "Doors and windows closed when music is on", "Staff manage guests outside, such as smokers or queues", "Regular contact with neighbours", "Something else", "None of these"], "exclusive": "None of these", "other": "Something else" },
+        { "id": "O27", "measure": "E4", "type": "single", "text": "Do you keep an incident log and a refusals log?", "help": "An incident log records events such as fights, harassment or injuries. A refusals log records when staff refuse to serve or admit someone.", "options": ["Both", "Incident log only", "Refusals log only", "Neither"] },
         { "id": "O30", "measure": "E6", "type": "single", "text": "Do you keep a count of repeat guests?", "options": ["Yes", "No"] },
         { "id": "O30a", "measure": "E6", "type": "percent", "source": true, "showIf": { "id": "O30", "in": ["Yes"] }, "text": "In the last 90 days, what share of guests visited twice or more?" }
       ]
     },
     {
-      "title": "Access and prices",
+      "title": "Access and offers",
       "questions": [
         { "id": "O31", "measure": "P1", "type": "multi", "text": "Which of these do you have?", "help": "Select any that apply.", "options": ["Step-free entrance", "Accessible toilet", "Hearing loop", "Published access information", "Quiet or sensory-friendly session", "Large-print or digital menu", "None of these"], "exclusive": "None of these" },
-        { "id": "O32", "measure": "P1", "type": "fields", "source": true, "text": "In the last 90 days, how many access requests did you receive, and how many of those did you meet?", "help": "For example, a table near the entrance, a ramp or help reading the menu.", "fields": [
-          { "key": "received", "label": "Access requests received", "kind": "number" },
-          { "key": "met", "label": "Of those, requests met", "kind": "number" }
-        ] },
-        { "id": "O33", "measure": "P2, E5", "type": "fields", "source": true, "text": "What do your cheapest items cost?", "fields": [
-          { "key": "pint", "label": "Cheapest pint or glass of house wine", "kind": "money" },
-          { "key": "soft", "label": "Cheapest soft drink", "kind": "money" },
-          { "key": "food", "label": "Cheapest snack or main", "kind": "money" }
-        ] },
-        { "id": "O34", "measure": "P2", "type": "fields", "text": "Which of these charges apply?", "help": "Write the amount or %, and whether it’s optional. Leave blank if it doesn’t apply.", "fields": [
-          { "key": "entry", "label": "Entry fee", "kind": "text" },
-          { "key": "deposit", "label": "Booking deposit", "kind": "text" },
-          { "key": "minspend", "label": "Minimum spend", "kind": "text" },
-          { "key": "service", "label": "Service charge", "kind": "text" }
-        ] },
-        { "id": "O35", "measure": "P2", "type": "number", "source": true, "text": "In a typical week, how many free or lower-cost offers do you run, such as early-evening prices or free events?" },
-        { "id": "O36", "measure": "P3", "type": "number", "unit": "days", "source": true, "text": "In the last 90 days, on how many days did you close unexpectedly?" },
-        { "id": "O40", "measure": "P6", "type": "single", "text": "Do you have entry or membership rules beyond licensing law?", "help": "For example, a dress code, members-only nights or an age limit above 18.", "options": ["Yes", "No"], "followUp": { "text": "Describe the rules.", "when": ["Yes"] } }
+        { "id": "O32", "measure": "P1", "type": "number", "source": true, "text": "In the last 90 days, how many access requests were you able to meet?", "help": "For example, a table near the entrance, a ramp, or help reading the menu." },
+        { "id": "O35", "measure": "P2", "type": "number", "source": true, "text": "In a typical week, how many free or lower-cost offers do you run, such as early-evening prices or free events?" }
       ]
     },
     {
@@ -155,19 +110,14 @@
           { "key": "hours", "label": "Hours given", "kind": "number" },
           { "key": "fee", "label": "Usual room hire fee per hour", "kind": "money" }
         ] },
-        { "id": "O42", "measure": "I2, I5", "type": "money", "source": true, "alts": ["Not sure"], "text": "In the last 12 months, what was the total value of free space, donations and sponsorship you gave?", "help": "Include free or discounted room hire at its usual price, cash donations, and food, drink or prizes given away.", "fallback": { "when": "Not sure", "key": "band", "text": "Roughly how much?", "options": ["Under £500", "£500 to £1,999", "£2,000 to £4,999", "£5,000 to £9,999", "£10,000 or more"] } },
-        { "id": "O43", "measure": "I3", "type": "number", "source": true, "text": "In the last 12 months, how many people outside your own team did you train, through apprenticeships, placements, masterclasses or mentoring?" }
+        { "id": "O51", "measure": "P2, P6", "type": "single", "text": "Do you have a policy or a partnership to help people who can’t afford to visit?", "help": "For example, pay-it-forward drinks, concession prices, or working with a food bank or local charity.", "options": ["A policy of our own", "A partnership with a local organisation", "Both", "Neither"], "followUp": { "text": "Tell us about it (optional).", "when": ["A policy of our own", "A partnership with a local organisation", "Both"] } },
+        { "id": "O42", "measure": "I2, I5", "type": "money", "source": true, "alts": ["Not sure"], "text": "In the last 12 months, what was the total value of free space, donations and sponsorship you gave?", "help": "Include free or discounted room hire at its usual price, cash donations, and food, drink or prizes given away.", "fallback": { "when": "Not sure", "key": "band", "text": "Roughly how much?", "options": ["Under £500", "£500 to £1,999", "£2,000 to £4,999", "£5,000 to £9,999", "£10,000 or more"] } }
       ]
     },
     {
       "title": "Artists and suppliers",
       "questions": [
-        { "id": "O44", "measure": "I4", "type": "fields", "source": true, "text": "In the last 90 days, how many performers, DJs or artists did you pay, what was the total, and how many were paid within 30 days?", "help": "Leave blank if you don’t book performers.", "fields": [
-          { "key": "count", "label": "Performers, DJs or artists paid", "kind": "number" },
-          { "key": "total", "label": "Total paid", "kind": "money" },
-          { "key": "ontime", "label": "Of those, paid within 30 days", "kind": "number" }
-        ] },
-        { "id": "O45", "measure": "I4", "type": "percent", "source": true, "alts": ["We don’t book musicians"], "text": "In the last 90 days, what share of musicians’ fees met the Musicians’ Union minimum rates?", "help": "The MU publishes minimum rates for live music at musiciansunion.org.uk." },
+        { "id": "O44", "measure": "I4", "type": "number", "source": true, "alts": ["We don’t book performers"], "text": "In the last 90 days, how many performers, DJs or artists did you hire or pay?" },
         { "id": "O46", "measure": "I5", "type": "fields", "source": true, "text": "Roughly what share of your food and drink spend goes to local and independent suppliers?", "help": "A supplier can count in both.", "fields": [
           { "key": "local", "label": "Suppliers within {localRadius} miles", "kind": "percent" },
           { "key": "indep", "label": "Independent businesses", "kind": "percent" }
@@ -176,15 +126,12 @@
       ]
     },
     {
-      "title": "Energy and waste",
+      "title": "Environment",
       "questions": [
-        { "id": "O48", "measure": "I6", "type": "fields", "source": true, "text": "In the last 12 months, how much energy did you use?", "help": "Fill in whichever you have. Your energy bills or supplier account show both.", "fields": [
-          { "key": "kwh", "label": "Energy used (kWh)", "kind": "number" },
-          { "key": "bills", "label": "Or total energy bills", "kind": "money" }
-        ] },
         { "id": "O48a", "measure": "I6", "type": "single", "text": "Is your electricity on a renewable tariff?", "options": ["Yes", "No", "Don’t know"] },
         { "id": "O49", "measure": "I6", "type": "multi", "text": "Which of these waste streams do you collect separately from general waste?", "help": "Select any that apply.", "options": ["Mixed recycling", "Glass", "Food", "Cooking oil", "None of these"], "exclusive": "None of these" },
-        { "id": "O49a", "measure": "I6", "type": "number", "unit": "kg", "source": true, "text": "In the last 12 months, what was your total waste weight?", "help": "Your waste contractor’s statements usually show this. Choose “Don’t know” below if you don’t have it." }
+        { "id": "O52", "measure": "I6", "type": "multi", "text": "Which environmental programmes or certifications are you part of?", "help": "Select any that apply.", "options": ["Food Made Good (Sustainable Restaurant Association)", "Green Tourism", "Planet Mark", "B Corp", "Too Good To Go", "Other", "None"], "exclusive": "None", "other": "Other" },
+        { "id": "O53", "measure": "I6", "type": "single", "text": "Do you have written environmental goals, for example on energy, waste or sourcing?", "options": ["Yes", "They’re being written", "No"], "followUp": { "text": "What are they? (optional)", "when": ["Yes"] } }
       ]
     },
     {
