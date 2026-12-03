@@ -547,8 +547,9 @@ function checkGroup(q) {
     input.addEventListener('change', () => {
       let values = current().filter(v => v !== option);
       if (input.checked) {
-        if (q.exclusive && option === q.exclusive) values = [option];
-        else values = [...values.filter(v => v !== q.exclusive), option];
+        const exclusive = [].concat(q.exclusive || []);
+        if (exclusive.includes(option)) values = [option];
+        else values = [...values.filter(v => !exclusive.includes(v)), option];
       }
       setAnswer(key, q.options.filter(o => values.includes(o)));
       sync();
