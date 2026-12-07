@@ -1,6 +1,6 @@
 {
   "id": "owner",
-  "version": "OS-0.3",
+  "version": "OS-0.4",
   "title": "Owner survey",
   "minutes": 15,
   "autosave": true,
@@ -79,6 +79,7 @@
         { "id": "O25", "measure": "E3", "type": "single", "text": "Is there a quieter area, or a quieter time each day?", "options": ["Yes, an area", "Yes, a time", "Both", "No"] },
         { "id": "O26", "measure": "E3, P4", "type": "multi", "text": "How do you manage noise, for guests and for neighbours?", "help": "Select any that apply.", "options": ["A sound limiter", "Set music levels for different times of day", "Staff judge it on the night", "Doors and windows closed when music is on", "Staff manage guests outside, such as smokers or queues", "Regular contact with neighbours", "Something else", "None of these"], "exclusive": "None of these", "other": "Something else" },
         { "id": "O27", "measure": "E4", "type": "single", "text": "Do you keep an incident log and a refusals log?", "help": "An incident log records events such as fights, harassment or injuries. A refusals log records when staff refuse to serve or admit someone.", "options": ["Both", "Incident log only", "Refusals log only", "Neither"] },
+        { "id": "O57", "measure": "E1, E4", "type": "single", "text": "Do staff know how to spot and support a guest who seems isolated or in difficulty?", "options": ["Yes, they’re trained", "Yes, informally", "No"] },
         { "id": "O30", "measure": "E6", "type": "single", "text": "Do you keep a count of repeat guests?", "options": ["Yes", "No"] },
         { "id": "O30a", "measure": "E6", "type": "percent", "source": true, "showIf": { "id": "O30", "in": ["Yes"] }, "text": "In the last 90 days, what share of guests visited twice or more?" }
       ]
@@ -96,11 +97,14 @@
       "questions": [
         { "id": "O37", "measure": "P4", "type": "number", "source": true, "text": "How many local groups or organisations do you work with now?", "help": "For example, schools, charities, clubs or residents’ groups." },
         { "id": "O37b", "measure": "P4", "type": "number", "source": true, "text": "In the last 12 months, how many changes did you make after feedback from the local community?", "followUp": { "text": "Give one example (optional)." } },
+        { "id": "O54", "measure": "P4, I2", "type": "multi", "text": "Do you work with any of these?", "help": "Select any that apply.", "options": ["Social prescribing link workers or GP surgeries", "Befriending or loneliness charities", "Groups for older people", "Groups for disabled people", "Refugee or migrant groups", "Youth groups", "None of these"], "exclusive": "None of these" },
+        { "id": "O55", "measure": "P4, P5", "type": "single", "text": "Do guests or community groups help plan what happens here, such as choosing or running activities?", "options": ["Regularly", "Sometimes", "No"] },
         { "id": "O38", "measure": "P5", "type": "fields", "source": true, "text": "In the last 90 days, how many sessions of regular activities did you plan, how many ran, and what was the typical attendance per session?", "help": "Regular activities are ones that repeat, such as quizzes, clubs, classes or open mics.", "fields": [
           { "key": "planned", "label": "Sessions planned", "kind": "number" },
           { "key": "ran", "label": "Of those, sessions that ran", "kind": "number" },
           { "key": "attendance", "label": "Typical attendance per session", "kind": "number" }
         ] },
+        { "id": "O56", "measure": "P5", "type": "multi", "text": "Are any of your regular activities aimed at people who are more likely to be on their own?", "help": "Select any that apply.", "options": ["Older people", "New parents", "Young people", "People new to the area", "Disabled people", "Something else", "None of these"], "exclusive": "None of these", "other": "Something else" },
         { "id": "O41", "measure": "I2", "type": "fields", "source": true, "text": "How many groups meet here regularly, and what is their total attendance in a typical month?", "fields": [
           { "key": "groups", "label": "Groups meeting regularly", "kind": "number" },
           { "key": "attendance", "label": "Total attendance in a typical month", "kind": "number" }

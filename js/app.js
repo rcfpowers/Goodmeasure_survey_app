@@ -14,6 +14,8 @@ const state = {
   submitted: null,
   watchers: [],
   sending: false,
+  consented: false,
+  gated: new Set(),
   demoPings: []
 };
 
@@ -168,6 +170,9 @@ async function start() {
     const res = await fetch(`surveys/${link.survey}.json`, { cache: 'no-cache' });
     if (!res.ok) throw new Error('Could not load survey file');
     state.survey = await res.json();
+    state.survey.sections.forEach(section => {
+      if (section.consent) section.questions.forEach(q => state.gated.add(q.id));
+    });
     barTitle.textContent = state.survey.title;
     document.title = `${state.survey.title} · Good Measure`;
 
@@ -184,6 +189,20 @@ async function start() {
 
 function draftKey() {
   return `gm-draft:${state.link.survey}:${state.link.token}`;
+}
+
+// Questions on a page with a "consent" block are only kept and sent once its box is ticked.
+function isGated(key) {
+  return state.gated.has(String(key).split('_')[0]);
+}
+
+function blockedByConsent(key) {
+  return isGated(key) && !state.consented;
+}
+
+function clearGatedAnswers() {
+  Object.keys(state.answers).forEach(key => { if (isGated(key)) delete state.answers[key]; });
+  saveDraft();
 }
 
 function saveDraft() {
@@ -206,6 +225,7 @@ function clearDraft() {
 // ---------- answers and visibility ----------
 
 function setAnswer(key, value) {
+  if (blockedByConsent(key)) return;
   const empty = value === '' || value === null || value === undefined || (Array.isArray(value) && value.length === 0);
   if (empty) delete state.answers[key];
   else state.answers[key] = value;
@@ -243,7 +263,7 @@ function collectAnswers() {
   const out = {};
   for (const section of state.survey.sections) {
     for (const q of section.questions) {
-      if (!isVisible(q)) continue;
+      if (!isVisible(q) || blockedByConsent(q.id)) continue;
       for (const key of keysFor(q)) {
         let value = state.answers[key];
         if (value === undefined) continue;
@@ -312,6 +332,7 @@ function renderPage(index) {
     h('div', { class: 'progressbar', 'aria-hidden': 'true' }, fillBar),
     h('h2', { text: fill(section.title) }),
     section.intro ? h('p', { class: 'muted', text: fill(section.intro) }) : null,
+    section.consent ? consentPanel(section, index) : null,
     ...section.questions.map(renderQuestion),
     errorBox,
     h('div', { class: 'actions' },
@@ -323,6 +344,22 @@ function renderPage(index) {
   state.watchers.forEach(fn => fn());
   enterPage(index);
   focusTop();
+}
+
+function consentPanel(section, index) {
+  const box = h('input', { type: 'checkbox', id: `consent-${index}` });
+  box.checked = state.consented;
+  box.addEventListener('change', () => {
+    state.consented = box.checked;
+    if (!state.consented) {
+      clearGatedAnswers();
+      return renderPage(index);
+    }
+    state.watchers.forEach(fn => fn());
+  });
+  return h('div', { class: 'panel' },
+    section.consent.note ? h('p', { text: fill(section.consent.note) }) : null,
+    h('label', { class: 'check', for: `consent-${index}` }, box, h('span', { text: fill(section.consent.label) })));
 }
 
 function renderAll() {
@@ -342,6 +379,7 @@ function renderAll() {
 async function submit(errorBox, form) {
   if (state.sending) return;
   const answers = collectAnswers();
+  if (state.gated.size) answers.consent = state.consented ? 'Yes' : 'No';
   const payload = { type: 'response', token: state.link.token, version: state.survey.version, answers: { ...answers, ...timingAnswers() } };
   state.submitted = answers;
 
@@ -384,7 +422,7 @@ function renderOutro(demoPayload) {
   if (s.id === 'customer' && REPEAT_CHANNELS.includes(state.link.channel)) {
     app.append(h('div', { class: 'actions' }, h('span'), h('button', {
       type: 'button', class: 'primary',
-      onclick: () => { state.answers = {}; state.submitted = null; renderIntro(); }
+      onclick: () => { state.answers = {}; state.submitted = null; state.consented = false; renderIntro(); }
     }, 'Start again for the next guest')));
   }
   if (demoPayload) {
@@ -497,7 +535,8 @@ function renderQuestion(q) {
   if (q.example) box.append(textBlock(`${q.id}_example`, 'Give an example (optional)', true));
   if (q.source) box.append(sourceChoice(q));
   if (q.alert) box.append(alertBox(q));
-  state.watchers.push(() => { box.hidden = !isVisible(q); });
+  const preview = params.get('view') === 'all';
+  state.watchers.push(() => { box.hidden = !isVisible(q) || (!preview && blockedByConsent(q.id)); });
   return box;
 }
 

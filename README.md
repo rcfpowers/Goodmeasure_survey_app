@@ -23,6 +23,8 @@ venue-surveys/
 
 5. Each visit also sends small progress records to a `Progress` sheet: one row when someone opens the survey (step 0), one for each part they reach (steps 1 to n), and one when they send it (the last step, named `Sent`). These carry a random visit ID, the part reached and active seconds so far, never answers. Each response row also gets `time_total` and `time_p1`, `time_p2`… columns: active seconds overall and on each part. Time with the page hidden doesn't count.
 
+The staff survey's "About you" page has its own consent tick box. Its questions stay hidden until the box is ticked, and nothing on that page is kept or sent without it; unticking clears those answers. The rest of the survey works normally either way. Each staff response carries `consent` (`Yes` or `No`), and the Sheet drops the About you answers (A5 to A8) from any response without `consent = Yes`. To gate another page, add a `consent` block (`note`, `label`) to that section in the survey's JSON file, and list its question IDs under `CONSENT_FIELDS` in `Code.gs`.
+
 The owner survey saves on the owner's device as they go, so they can close it and come back on the same link and device. Staff and customer surveys keep nothing on the device.
 
 ## Try it locally (demo mode)
@@ -76,7 +78,13 @@ GitHub Pages is free for public repositories. This code holds no secrets, so it 
 3. Send the staff link to the venue to share with everyone who works there, and the owner link to the owner only (treat it like a password).
 4. For guests, open `qr.html` on the live site, paste the `qr` link and print the card. Use the `entry` and `exit` links on a tablet when inviting guests in person; after each guest finishes, the page offers to start again for the next one.
 
-To close a survey, set `open` to `FALSE` for the venue, or `active` to `FALSE` for a single link.
+A link works only while all three of these are ticked or `TRUE`:
+
+- `surveys_live` on the **Settings** sheet: the master switch for every link. Untick it to close everything at once, and tick it to reopen.
+- `open` for the venue on the **Venues** sheet.
+- `active` for the link on the **Links** sheet.
+
+A closed link shows "This survey is closed" and the Sheet refuses anything sent from it.
 
 ## Privacy notes
 
@@ -85,6 +93,7 @@ To close a survey, set `open` to `FALSE` for the venue, or `active` to `FALSE` f
 - Progress records and timings hold no answers or identifiers. The visit ID is random, made fresh for each visit and not stored on the device. Mention in the privacy notice that the survey records which parts are reached and how long they take.
 - Answers that start with `=`, `+`, `-` or `@` are stored as plain text so they can't run as spreadsheet formulas.
 - Delete individual answers by the deletion date you set in `deleteBy`.
+- The staff survey asks for ethnicity, which is special category data under UK GDPR. The About you consent tick box is the legal basis for collecting it, so keep its wording in step with the privacy notice and the data letter, and record the ethnicity question in a data protection impact assessment.
 
 ## Not built yet
 

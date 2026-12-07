@@ -22,6 +22,10 @@ const CHANNELS = {
   owner: ['owner']
 };
 
+// Questions only saved when the respondent ticked the consent box on their page (answers.consent = 'Yes').
+// Keep in step with the sections that have a "consent" block in surveys/*.json.
+const CONSENT_FIELDS = { staff: ['A5', 'A6', 'A7', 'A8'] };
+
 const CONTACT_KINDS = { 'guest-followup': 'customer', 'owner-named': 'owner' };
 const FIXED_COLUMNS = ['response_id', 'received_at', 'venue_code', 'channel', 'version'];
 const CONTACT_COLUMNS = ['contact_id', 'received_at', 'venue_code', 'kind', 'role', 'name', 'contact', 'participant_id'];
@@ -50,8 +54,10 @@ function setup() {
     ['base_url', 'https://YOUR-ACCOUNT.github.io/venue-surveys/', 'Where the survey pages are published, ending in /'],
     ['contacts_spreadsheet_id', '', 'Optional: ID of a separate, more restricted spreadsheet for contact details'],
     ['max_per_10_min', '300', 'Most submissions accepted per link in any 10 minutes'],
-    ['max_progress_per_10_min', '3000', 'Most progress records accepted per link in any 10 minutes']
+    ['max_progress_per_10_min', '3000', 'Most progress records accepted per link in any 10 minutes'],
+    ['surveys_live', true, 'Master switch. Untick to close every link at once; tick to reopen. Venue open and link active still apply.']
   ]);
+  ensureSetting_(ss, 'surveys_live', true, 'Master switch. Untick to close every link at once; tick to reopen. Venue open and link active still apply.');
   ensureSheet(ss, SHEETS.venues, ['code', 'name', 'open', 'notes'], [
     ['DEMO', 'Demo Venue', true, 'Example row: replace with real venues']
   ]);
@@ -73,6 +79,30 @@ function ensureSheet(ss, name, headers, rows) {
     if (rows && rows.length) sheet.getRange(2, 1, rows.length, rows[0].length).setValues(rows);
   }
   return sheet;
+}
+
+// Adds a setting row to an existing Settings sheet if it's missing, as a tick box when the value is true/false.
+function ensureSetting_(ss, key, value, note) {
+  const sheet = ss.getSheetByName(SHEETS.settings);
+  const values = sheet.getDataRange().getValues();
+  let row = -1;
+  for (let i = 1; i < values.length; i++) if (String(values[i][0]).trim() === key) row = i + 1;
+  if (row < 0) {
+    row = sheet.getLastRow() + 1;
+    sheet.getRange(row, 1, 1, 3).setValues([[key, value, note]]);
+  }
+  if (typeof value === 'boolean') {
+    const cell = sheet.getRange(row, 2);
+    const current = cell.getValue();
+    cell.insertCheckboxes();
+    cell.setValue(current === '' ? value : truthy_(current));
+  }
+}
+
+// The master switch. A missing row counts as live, so older Settings sheets keep working.
+function surveysLive_() {
+  const value = setting_('surveys_live');
+  return value === '' || truthy_(value);
 }
 
 function createLinksForSelectedVenue() {
@@ -114,6 +144,7 @@ function doPost(e) {
     if (!body || body.length > MAX_BODY) return json_({ ok: false, message: 'Request too large or empty.' });
     const data = JSON.parse(body);
 
+    if (!surveysLive_()) return json_({ ok: false, message: 'This survey is closed.' });
     const link = findLink_(data.token);
     if (!link || !link.active) return json_({ ok: false, message: 'This link isn’t recognised or has been closed.' });
     const venue = findVenue_(link.venue_code);
@@ -146,16 +177,20 @@ function lookupLink_(token) {
   if (!link) return { ok: false, message: 'This link isn’t recognised. Please ask Good Measure for a new one.' };
   const venue = findVenue_(link.venue_code);
   if (!venue) return { ok: false, message: 'This link isn’t set up yet. Please ask Good Measure for help.' };
-  return { ok: true, open: link.active && venue.open, survey: link.survey, channel: link.channel, venueName: venue.name };
+  return { ok: true, open: surveysLive_() && link.active && venue.open, survey: link.survey, channel: link.channel, venueName: venue.name };
 }
 
 function saveResponse_(link, data) {
   const answers = data.answers;
   if (!answers || typeof answers !== 'object' || Array.isArray(answers)) return { ok: false, message: 'No answers received.' };
-  const keys = Object.keys(answers);
+  let keys = Object.keys(answers);
   if (keys.length > MAX_KEYS) return { ok: false, message: 'Too many answers.' };
   for (let i = 0; i < keys.length; i++) {
     if (!KEY_PATTERN.test(keys[i])) return { ok: false, message: 'Unexpected answer field.' };
+  }
+  const gated = CONSENT_FIELDS[link.survey];
+  if (gated && answers.consent !== 'Yes') {
+    keys = keys.filter(function (k) { return gated.indexOf(k.split('_')[0]) < 0; });
   }
 
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS[link.survey]);

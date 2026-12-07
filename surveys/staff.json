@@ -1,8 +1,8 @@
 {
   "id": "staff",
-  "version": "SS-0.4",
+  "version": "SS-0.5",
   "title": "Staff survey",
-  "minutes": 5,
+  "minutes": 7,
   "autosave": false,
   "scales": {
     "method": [
@@ -16,7 +16,7 @@
   "intro": {
     "heading": "About this survey",
     "paragraphs": [
-      "Good Measure is independently assessing how {venue} works for the people who work there, its guests and its community. This takes about five minutes.",
+      "Good Measure is independently assessing how {venue} works for the people who work there, its guests and its community. This takes about seven minutes.",
       "Your answers come straight to Good Measure. {venue}’s managers will not see individual answers, names or anything that could identify you.",
       "In a small team, details in what you write might still point to you, so leave out anything you’d rather keep private. To raise something serious, use the confidential contact at the end instead of this form.",
       "Please think about the past four weeks unless a question says otherwise. You can skip any question. We delete individual answers by {deleteBy}."
@@ -31,6 +31,116 @@
     ]
   },
   "sections": [
+    {
+      "title": "About you",
+      "intro": "Hospitality is one of the UK’s biggest employers, with one of its youngest and most varied workforces. These questions let us compare {venue}’s team with the industry as a whole, and check whether people in different groups have different experiences at work. Each one is optional. {venue} never sees these answers, and we only report groups of five or more.",
+      "questions": [
+        {
+          "id": "A5",
+          "measure": "Grouping",
+          "type": "single",
+          "text": "How old are you?",
+          "options": [
+            "Under 18",
+            "18 to 24",
+            "25 to 29",
+            "30 to 39",
+            "40 to 49",
+            "50 to 64",
+            "65 or over",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "id": "A6",
+          "measure": "Grouping",
+          "type": "single",
+          "text": "What is your gender?",
+          "options": [
+            "Woman",
+            "Man",
+            "Non-binary",
+            "I use another term",
+            "Prefer not to say"
+          ],
+          "other": "I use another term"
+        },
+        {
+          "id": "A7",
+          "measure": "Grouping",
+          "type": "single",
+          "text": "What is your ethnic group?",
+          "help": "These are the main groups used by the census in England.",
+          "options": [
+            "Asian or Asian British",
+            "Black, Black British, Caribbean or African",
+            "Mixed or multiple ethnic groups",
+            "White",
+            "Another ethnic group",
+            "Prefer not to say"
+          ],
+          "other": "Another ethnic group"
+        },
+        {
+          "id": "A8",
+          "measure": "Grouping",
+          "type": "single",
+          "text": "What is your main role here?",
+          "options": [
+            "Front of house or waiting",
+            "Bar",
+            "Kitchen",
+            "Cleaning or kitchen porter",
+            "Supervisor or team leader",
+            "Manager",
+            "Something else",
+            "Prefer not to say"
+          ],
+          "other": "Something else"
+        }
+      ],
+      "consent": {
+        "note": "These questions are optional. Your answers on this page are only saved if you tick the box. The rest of the survey works either way.",
+        "label": "I’m happy to answer these questions. I agree that Good Measure can store and use my answers on this page, including my ethnicity, as described above."
+      }
+    },
+    {
+      "title": "Your work here",
+      "questions": [
+        {
+          "id": "A3",
+          "measure": "Grouping",
+          "type": "single",
+          "text": "When do you usually work?",
+          "options": [
+            "Daytime",
+            "Evenings",
+            "Late nights",
+            "A mix",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "id": "A4",
+          "measure": "C5",
+          "type": "fields",
+          "text": "How long have you worked at {venue}?",
+          "help": "A rough figure is fine.",
+          "fields": [
+            {
+              "key": "years",
+              "label": "Years",
+              "kind": "number"
+            },
+            {
+              "key": "months",
+              "label": "Months",
+              "kind": "number"
+            }
+          ]
+        }
+      ]
+    },
     {
       "title": "The past four weeks",
       "intro": "Each question is about the past four weeks.",
@@ -271,6 +381,40 @@
       ]
     },
     {
+      "title": "Connection",
+      "questions": [
+        {
+          "id": "S21",
+          "measure": "C3, C6",
+          "type": "scale",
+          "scale": "method",
+          "text": "In the last four weeks, how often did you feel part of the team here?"
+        },
+        {
+          "id": "S22",
+          "measure": "C2",
+          "type": "scale",
+          "scale": "method",
+          "text": "In the last four weeks, how often did your working hours leave you enough time for friends and family?"
+        },
+        {
+          "id": "S23",
+          "measure": "C3",
+          "type": "single",
+          "text": "How often do you feel lonely?",
+          "help": "This is the question the Office for National Statistics uses, so we can compare hospitality with the UK as a whole. It’s about your life in general, not just work. We only report it for several venues together.",
+          "options": [
+            "Often or always",
+            "Some of the time",
+            "Occasionally",
+            "Hardly ever",
+            "Never",
+            "Prefer not to say"
+          ]
+        }
+      ]
+    },
+    {
       "title": "In your own words",
       "intro": "Optional.",
       "questions": [
@@ -281,44 +425,6 @@
           "long": true,
           "text": "Tell us about a time this venue made a real difference to someone: a guest, a colleague or the local area.",
           "help": "Please don’t name anyone or include details that could identify them."
-        }
-      ]
-    },
-    {
-      "title": "About you",
-      "intro": "These only check the mix of shifts and experience. They’re never reported for groups smaller than five.",
-      "questions": [
-        {
-          "id": "A3",
-          "measure": "Grouping",
-          "type": "single",
-          "text": "When do you usually work?",
-          "options": [
-            "Daytime",
-            "Evenings",
-            "Late nights",
-            "A mix",
-            "Prefer not to say"
-          ]
-        },
-        {
-          "id": "A4",
-          "measure": "C5",
-          "type": "fields",
-          "text": "How long have you worked here?",
-          "help": "A rough figure is fine.",
-          "fields": [
-            {
-              "key": "years",
-              "label": "Years",
-              "kind": "number"
-            },
-            {
-              "key": "months",
-              "label": "Months",
-              "kind": "number"
-            }
-          ]
         }
       ]
     }
