@@ -66,7 +66,7 @@
         { "id": "O16", "measure": "C4", "type": "number", "source": true, "text": "In the last 12 months, how many staff completed any job or safety training?" },
         { "id": "O17", "measure": "C5", "type": "number", "source": true, "text": "In the last 12 months, how many people left?", "help": "Include seasonal and agency staff who worked regular shifts." },
         { "id": "O18", "measure": "C5", "type": "number", "source": true, "text": "In the last 12 months, how many internal promotions were there?" },
-        { "id": "O19", "measure": "C5, I3", "type": "number", "source": true, "text": "In the last 12 months, how many qualifications or courses did you pay for, such as WSET or a personal licence?" },
+        { "id": "O19", "measure": "C5, I3", "type": "number", "source": true, "text": "In the last 12 months, how many qualifications or courses did you pay for?" },
         { "id": "O20", "measure": "C6", "type": "single", "text": "How often does a typical member of staff get a chance to raise issues, in a team meeting or a one-to-one?", "options": ["Every week", "Every two weeks", "Every month", "Every few months", "Rarely or never"] },
         { "id": "O21", "measure": "C6", "type": "number", "source": true, "text": "In the last six months, how many changes did you make because staff raised them?", "followUp": { "text": "Give one example (optional)." } }
       ]
@@ -117,7 +117,8 @@
     {
       "title": "Artists and suppliers",
       "questions": [
-        { "id": "O44", "measure": "I4", "type": "number", "source": true, "alts": ["We don’t book performers"], "text": "In the last 90 days, how many performers, DJs or artists did you hire or pay?" },
+        { "id": "O43", "measure": "I4", "type": "single", "text": "Do you hire performers, DJs or artists at this venue?", "options": ["Yes", "No"] },
+        { "id": "O44", "measure": "I4", "type": "number", "source": true, "showIf": { "id": "O43", "in": ["Yes"] }, "text": "In the last 90 days, how many performers, DJs or artists did you hire or pay?" },
         { "id": "O46", "measure": "I5", "type": "fields", "source": true, "text": "Roughly what share of your food and drink spend goes to local and independent suppliers?", "help": "A supplier can count in both.", "fields": [
           { "key": "local", "label": "Suppliers within {localRadius} miles", "kind": "percent" },
           { "key": "indep", "label": "Independent businesses", "kind": "percent" }
