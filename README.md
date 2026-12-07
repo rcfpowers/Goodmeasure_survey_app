@@ -18,7 +18,10 @@ venue-surveys/
 
 1. Each venue gets five links, each carrying a random code (`?t=…`): staff, owner, and guest links for QR code, entry invite and exit invite. The code tells the Sheet which venue, survey and channel an answer belongs to, so no one types a venue name.
 2. The page asks the Apps Script what the code is for, loads that survey's questions and shows them a section at a time.
-3. Answers are sent to the Apps Script, which checks the code is live and writes one row to `Staff responses`, `Customer responses` or `Owner responses`. Columns are added automatically, named by question ID (for example `SM1`, `S8`, `O4_ft`, `O5_source`).
+3. Answers are sent to the Apps Script, which checks the code is live and writes one row per person to `Staff responses`, `Customer responses` or `Owner responses`. Columns are added automatically, named by question ID (for example `SM1`, `S8`, `O4_ft`, `O5_source`).
+   - Answers are saved as people go: each time someone changes page or leaves the page, their answers so far are sent and their row is updated. A random `rid` made on their device keeps it to one row per person.
+   - `status` is `partial` until they press Send, then `complete`. A late partial save never overwrites a complete row. Rows saved before this change have a blank `status`; treat those as complete.
+   - Decide per measure whether to use partial rows. Usually: use them for the questions they answered, and count only `complete` rows as responses.
 4. Guest follow-up sign-ups and the people owners name go to a separate `Contacts` sheet, never next to the answers. You can point this at a separate, more restricted spreadsheet (see Settings).
 
 5. Each visit also sends small progress records to a `Progress` sheet: one row when someone opens the survey (step 0), one for each part they reach (steps 1 to n), and one when they send it (the last step, named `Sent`). These carry a random visit ID, the part reached and active seconds so far, never answers. Each response row also gets `time_total` and `time_p1`, `time_p2`… columns: active seconds overall and on each part. Time with the page hidden doesn't count.
@@ -93,6 +96,7 @@ A closed link shows "This survey is closed" and the Sheet refuses anything sent 
 - Progress records and timings hold no answers or identifiers. The visit ID is random, made fresh for each visit and not stored on the device. Mention in the privacy notice that the survey records which parts are reached and how long they take.
 - Answers that start with `=`, `+`, `-` or `@` are stored as plain text so they can't run as spreadsheet formulas.
 - Delete individual answers by the deletion date you set in `deleteBy`.
+- The opening screen tells people their answers are sent at each page change. Say the same in the privacy notice and data letter: answers from people who don't finish are kept.
 - The staff survey asks for ethnicity, which is special category data under UK GDPR. The About you consent tick box is the legal basis for collecting it, so keep its wording in step with the privacy notice and the data letter, and record the ethnicity question in a data protection impact assessment.
 
 ## Not built yet

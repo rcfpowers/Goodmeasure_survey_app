@@ -16,6 +16,9 @@ const state = {
   sending: false,
   consented: false,
   gated: new Set(),
+  rid: null,
+  dirty: false,
+  demoPartials: [],
   demoPings: []
 };
 
@@ -139,9 +142,58 @@ function ping(step, name) {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) stopClock();
+  if (document.hidden) { stopClock(); savePartial(); }
   else if (visit.page !== null) visit.since = performance.now();
 });
+window.addEventListener('pagehide', () => savePartial());
+
+// ---------- saving as you go ----------
+// Each person's answers so far are sent whenever they change page or leave the page,
+// so the Sheet keeps one row per person (matched by a random response ID) even if
+// they never press Send. Sending replaces that row and marks it complete.
+
+function ridKey() {
+  return `gm-rid:${state.link.survey}:${state.link.token}`;
+}
+
+function ensureRid() {
+  if (state.rid) return state.rid;
+  if (state.survey.autosave) {
+    try { state.rid = localStorage.getItem(ridKey()); } catch { /* storage unavailable */ }
+  }
+  if (!state.rid) {
+    state.rid = randomId();
+    if (state.survey.autosave) { try { localStorage.setItem(ridKey(), state.rid); } catch { /* storage unavailable */ } }
+  }
+  return state.rid;
+}
+
+function forgetRid() {
+  state.rid = null;
+  state.dirty = false;
+  try { localStorage.removeItem(ridKey()); } catch { /* storage unavailable */ }
+}
+
+function buildAnswers() {
+  const answers = collectAnswers();
+  if (state.gated.size) answers.consent = state.consented ? 'Yes' : 'No';
+  return answers;
+}
+
+function savePartial() {
+  if (!state.dirty || !state.survey || state.submitted || params.get('view') === 'all') return;
+  const answers = collectAnswers();
+  if (!Object.keys(answers).length && !state.rid) return; // nothing to save yet
+  const payload = { type: 'partial', token: state.link.token, version: state.survey.version, rid: ensureRid(), answers: { ...buildAnswers(), ...timingAnswers() } };
+  state.dirty = false;
+  if (DEMO) { state.demoPartials.push(payload); return; }
+  fetch(CONFIG.endpoint, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(payload),
+    keepalive: true
+  }).catch(() => { state.dirty = true; });
+}
 
 // ---------- start-up ----------
 
@@ -202,6 +254,7 @@ function blockedByConsent(key) {
 
 function clearGatedAnswers() {
   Object.keys(state.answers).forEach(key => { if (isGated(key)) delete state.answers[key]; });
+  state.dirty = true;
   saveDraft();
 }
 
@@ -229,6 +282,7 @@ function setAnswer(key, value) {
   const empty = value === '' || value === null || value === undefined || (Array.isArray(value) && value.length === 0);
   if (empty) delete state.answers[key];
   else state.answers[key] = value;
+  state.dirty = true;
   saveDraft();
   state.watchers.forEach(fn => fn());
 }
@@ -286,14 +340,15 @@ function collectAnswers() {
 
 function renderIntro(newVisit = true) {
   const s = state.survey;
-  if (newVisit) startVisit();
-  else { stopClock(); visit.page = null; }
+  if (newVisit) { startVisit(); if (!s.autosave) state.rid = null; }
+  else { savePartial(); stopClock(); visit.page = null; }
   const resumed = s.autosave && Object.keys(state.answers).length > 0;
   app.replaceChildren(
     h('h1', { text: fill(s.intro.heading) }),
     ...s.intro.paragraphs.map(p => h('p', { text: fill(p) })),
     resumed ? h('p', { class: 'note', text: 'We’ve kept the answers you saved on this device, so you can carry on where you left off.' }) : null,
     s.autosave ? h('p', { class: 'muted', text: 'Your answers save on this device as you go. You can close this page and come back later using the same link, on the same device.' }) : null,
+    h('p', { class: 'muted', text: 'Your answers are sent to Good Measure each time you move to a new page, so what you’ve answered is kept even if you don’t finish.' }),
     DEMO ? h('p', { class: 'note', text: 'Demo mode: answers are not sent anywhere.' }) : null,
     h('div', { class: 'actions' },
       h('span'),
@@ -303,6 +358,7 @@ function renderIntro(newVisit = true) {
 }
 
 function renderPage(index) {
+  savePartial();
   const sections = state.survey.sections;
   const section = sections[index];
   const last = index === sections.length - 1;
@@ -378,13 +434,13 @@ function renderAll() {
 
 async function submit(errorBox, form) {
   if (state.sending) return;
-  const answers = collectAnswers();
-  if (state.gated.size) answers.consent = state.consented ? 'Yes' : 'No';
-  const payload = { type: 'response', token: state.link.token, version: state.survey.version, answers: { ...answers, ...timingAnswers() } };
+  const answers = buildAnswers();
+  const payload = { type: 'response', token: state.link.token, version: state.survey.version, rid: ensureRid(), answers: { ...answers, ...timingAnswers() } };
   state.submitted = answers;
 
   if (DEMO) {
     clearDraft();
+    forgetRid();
     ping(state.survey.sections.length + 1, 'Sent');
     return renderOutro(payload);
   }
@@ -397,11 +453,13 @@ async function submit(errorBox, form) {
     const result = await post(payload);
     if (!result || !result.ok) throw new Error(result?.message || 'Not saved');
     clearDraft();
+    forgetRid();
     ping(state.survey.sections.length + 1, 'Sent');
     visit.id = null;
     renderOutro();
   } catch (err) {
     console.error(err);
+    state.submitted = null;
     errorBox.hidden = false;
     errorBox.textContent = 'Your answers haven’t been sent yet. Check your connection and press Send again. Nothing you’ve entered is lost.';
     button.disabled = false;
@@ -428,9 +486,12 @@ function renderOutro(demoPayload) {
   if (demoPayload) {
     app.append(h('details', {}, h('summary', { text: 'Demo mode: what would be sent' }),
       h('pre', { text: JSON.stringify(demoPayload, null, 2) }),
+      h('p', { class: 'muted', text: `Saved as you went (${state.demoPartials.length} partial saves, same row each time). Last one:` }),
+      h('pre', { text: state.demoPartials.length ? JSON.stringify(state.demoPartials[state.demoPartials.length - 1], null, 2) : 'none' }),
       h('p', { class: 'muted', text: 'Progress records (saved to the Progress sheet, separate from answers):' }),
       h('pre', { text: state.demoPings.map(p => JSON.stringify(p)).join('\n') })));
     state.demoPings = [];
+    state.demoPartials = [];
     visit.id = null;
   }
   focusTop();

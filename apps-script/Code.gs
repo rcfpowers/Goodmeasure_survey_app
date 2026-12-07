@@ -27,7 +27,9 @@ const CHANNELS = {
 const CONSENT_FIELDS = { staff: ['A5', 'A6', 'A7', 'A8'] };
 
 const CONTACT_KINDS = { 'guest-followup': 'customer', 'owner-named': 'owner' };
-const FIXED_COLUMNS = ['response_id', 'received_at', 'venue_code', 'channel', 'version'];
+// status is 'partial' while someone is still going (saved at each page change) and 'complete' once they press Send.
+// rid is a random ID made on the respondent's device so each person keeps one row.
+const FIXED_COLUMNS = ['response_id', 'received_at', 'venue_code', 'channel', 'version', 'status', 'rid'];
 const CONTACT_COLUMNS = ['contact_id', 'received_at', 'venue_code', 'kind', 'role', 'name', 'contact', 'participant_id'];
 // One row each time a visit reaches a page: 0 = intro, 1..n = parts, n+1 = sent. No answers.
 const PROGRESS_COLUMNS = ['received_at', 'venue_code', 'survey', 'channel', 'version', 'visit_id', 'step', 'step_name', 'active_secs'];
@@ -155,12 +157,19 @@ function doPost(e) {
       if (!withinRateLimit_(link.token, 'rlp_', 'max_progress_per_10_min', 3000)) return json_({ ok: false });
       return json_(saveProgress_(link, data));
     }
-    if (!withinRateLimit_(link.token, 'rl_', 'max_per_10_min', 300)) return json_({ ok: false, message: 'Too many submissions. Please try again later.' });
+
+    // Saves made as people go have their own (higher) limit, like progress records.
+    const partial = data.type === 'partial';
+    const ok = partial
+      ? withinRateLimit_(link.token, 'rlp_', 'max_progress_per_10_min', 3000)
+      : withinRateLimit_(link.token, 'rl_', 'max_per_10_min', 300);
+    if (!ok) return json_({ ok: false, message: 'Too many submissions. Please try again later.' });
 
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
     try {
-      if (data.type === 'response') return json_(saveResponse_(link, data));
+      if (partial) return json_(saveResponse_(link, data, 'partial'));
+      if (data.type === 'response') return json_(saveResponse_(link, data, 'complete'));
       if (data.type === 'contact') return json_(saveContacts_(link, data));
       return json_({ ok: false, message: 'Unknown request.' });
     } finally {
@@ -180,7 +189,7 @@ function lookupLink_(token) {
   return { ok: true, open: surveysLive_() && link.active && venue.open, survey: link.survey, channel: link.channel, venueName: venue.name };
 }
 
-function saveResponse_(link, data) {
+function saveResponse_(link, data, status) {
   const answers = data.answers;
   if (!answers || typeof answers !== 'object' || Array.isArray(answers)) return { ok: false, message: 'No answers received.' };
   let keys = Object.keys(answers);
@@ -195,17 +204,40 @@ function saveResponse_(link, data) {
 
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS[link.survey]);
   const header = ensureColumns_(sheet, FIXED_COLUMNS.concat(keys));
-  const id = Utilities.getUuid();
+  const rid = VISIT_PATTERN.test(String(data.rid || '')) ? String(data.rid) : '';
+  const existing = rid ? findResponseRow_(sheet, header, rid) : null;
+  // Never let a late partial save overwrite a finished response.
+  if (existing && existing.status === 'complete' && status === 'partial') return { ok: true, id: existing.id };
+  const id = existing ? existing.id : Utilities.getUuid();
   const record = {
     response_id: id,
     received_at: new Date(),
     venue_code: link.venue_code,
     channel: link.channel,
-    version: clean_(String(data.version || '').slice(0, 20))
+    version: clean_(String(data.version || '').slice(0, 20)),
+    status: status,
+    rid: rid
   };
   keys.forEach(function (k) { record[k] = clean_(answers[k]); });
-  sheet.appendRow(header.map(function (col) { return Object.prototype.hasOwnProperty.call(record, col) ? record[col] : ''; }));
+  // The whole row is rewritten, so an answer someone removed (or a withdrawn consent) is cleared too.
+  const row = header.map(function (col) { return Object.prototype.hasOwnProperty.call(record, col) ? record[col] : ''; });
+  if (existing) sheet.getRange(existing.row, 1, 1, row.length).setValues([row]);
+  else sheet.appendRow(row);
   return { ok: true, id: id };
+}
+
+function findResponseRow_(sheet, header, rid) {
+  const last = sheet.getLastRow();
+  const col = header.indexOf('rid') + 1;
+  if (last < 2 || col < 1) return null;
+  const cell = sheet.getRange(2, col, last - 1, 1).createTextFinder(rid).matchEntireCell(true).findNext();
+  if (!cell) return null;
+  const r = cell.getRow();
+  return {
+    row: r,
+    id: String(sheet.getRange(r, header.indexOf('response_id') + 1).getValue()),
+    status: String(sheet.getRange(r, header.indexOf('status') + 1).getValue())
+  };
 }
 
 function saveProgress_(link, data) {

@@ -32,79 +32,6 @@
   },
   "sections": [
     {
-      "title": "About you",
-      "intro": "Hospitality is one of the UK’s biggest employers, with one of its youngest and most varied workforces. These questions let us compare {venue}’s team with the industry as a whole, and check whether people in different groups have different experiences at work. Each one is optional. {venue} never sees these answers, and we only report groups of five or more.",
-      "questions": [
-        {
-          "id": "A5",
-          "measure": "Grouping",
-          "type": "single",
-          "text": "How old are you?",
-          "options": [
-            "Under 18",
-            "18 to 24",
-            "25 to 29",
-            "30 to 39",
-            "40 to 49",
-            "50 to 64",
-            "65 or over",
-            "Prefer not to say"
-          ]
-        },
-        {
-          "id": "A6",
-          "measure": "Grouping",
-          "type": "single",
-          "text": "What is your gender?",
-          "options": [
-            "Woman",
-            "Man",
-            "Non-binary",
-            "I use another term",
-            "Prefer not to say"
-          ],
-          "other": "I use another term"
-        },
-        {
-          "id": "A7",
-          "measure": "Grouping",
-          "type": "single",
-          "text": "What is your ethnic group?",
-          "help": "These are the main groups used by the census in England.",
-          "options": [
-            "Asian or Asian British",
-            "Black, Black British, Caribbean or African",
-            "Mixed or multiple ethnic groups",
-            "White",
-            "Another ethnic group",
-            "Prefer not to say"
-          ],
-          "other": "Another ethnic group"
-        },
-        {
-          "id": "A8",
-          "measure": "Grouping",
-          "type": "single",
-          "text": "What is your main role here?",
-          "options": [
-            "Front of house or waiting",
-            "Bar",
-            "Kitchen",
-            "Cleaning or kitchen porter",
-            "Supervisor or team leader",
-            "Manager",
-            "Something else",
-            "Prefer not to say"
-          ],
-          "other": "Something else"
-        }
-      ],
-      "consent": {
-        "note": "These questions are optional. Your answers on this page are only saved if you tick the box. The rest of the survey works either way.",
-        "label": "I’m happy to answer these questions. I agree that Good Measure can store and use my answers on this page, including my ethnicity, as described above."
-      }
-    },
-    {
       "title": "Your work here",
       "questions": [
         {
@@ -142,78 +69,16 @@
       ]
     },
     {
-      "title": "The past four weeks",
-      "intro": "Each question is about the past four weeks.",
+      "title": "Guests",
       "questions": [
         {
-          "id": "SM1",
-          "measure": "C1",
+          "id": "S18",
+          "measure": "E1",
           "type": "scale",
           "scale": "method",
-          "text": "How often was your pay correct and on time?"
-        },
-        {
-          "id": "SM2",
-          "measure": "C1, C4",
-          "type": "scale",
-          "scale": "method",
-          "text": "How often were you clear about what was expected of you on shift?"
-        },
-        {
-          "id": "SM3",
-          "measure": "C2",
-          "type": "scale",
-          "scale": "method",
-          "text": "How often did you get the breaks you were due?"
-        },
-        {
-          "id": "SM4",
-          "measure": "C3, C4",
-          "type": "scale",
-          "scale": "method",
-          "text": "How often did you feel safe doing your job?"
-        },
-        {
-          "id": "SM5",
-          "measure": "C3",
-          "type": "scale",
-          "scale": "method",
-          "text": "How often did you feel safe from harassment at work?"
-        },
-        {
-          "id": "SM5b",
-          "measure": "C3, C6",
-          "type": "single",
-          "text": "Do you know who to go to if you’re harassed at work?",
-          "options": [
-            "Yes",
-            "No",
-            "Not sure"
-          ]
-        },
-        {
-          "id": "SM6",
-          "measure": "C4, E1",
-          "type": "scale",
-          "scale": "method",
-          "text": "How often could you sort out a guest’s problem yourself?",
+          "text": "How often is someone free to greet guests properly when they arrive?",
           "extra": [
-            "I don’t deal with guests"
-          ]
-        }
-      ]
-    },
-    {
-      "title": "Safety",
-      "questions": [
-        {
-          "id": "S10",
-          "measure": "C3",
-          "type": "scale",
-          "scale": "method",
-          "text": "After a late shift, how often do you have a safe way to get home?",
-          "extra": [
-            "I don’t work late shifts"
+            "Don’t know"
           ]
         }
       ]
@@ -285,16 +150,71 @@
       ]
     },
     {
-      "title": "Guests",
+      "title": "The past four weeks",
+      "intro": "Each question is about the past four weeks.",
       "questions": [
         {
-          "id": "S18",
-          "measure": "E1",
+          "id": "SM2",
+          "measure": "C1, C4",
           "type": "scale",
           "scale": "method",
-          "text": "How often is someone free to greet guests properly when they arrive?",
+          "text": "How often were you clear about what was expected of you on shift?"
+        },
+        {
+          "id": "SM3",
+          "measure": "C2",
+          "type": "scale",
+          "scale": "method",
+          "text": "How often did you get the breaks you were due?"
+        },
+        {
+          "id": "SM6",
+          "measure": "C4, E1",
+          "type": "scale",
+          "scale": "method",
+          "text": "How often could you sort out a guest’s problem yourself?",
           "extra": [
-            "Don’t know"
+            "I don’t deal with guests"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Safety",
+      "questions": [
+        {
+          "id": "SM4",
+          "measure": "C3, C4",
+          "type": "scale",
+          "scale": "method",
+          "text": "In the last four weeks, how often did you feel safe doing your job?"
+        },
+        {
+          "id": "SM5",
+          "measure": "C3",
+          "type": "scale",
+          "scale": "method",
+          "text": "In the last four weeks, how often did you feel safe from harassment at work?"
+        },
+        {
+          "id": "SM5b",
+          "measure": "C3, C6",
+          "type": "single",
+          "text": "Do you know who to go to if you’re harassed at work?",
+          "options": [
+            "Yes",
+            "No",
+            "Not sure"
+          ]
+        },
+        {
+          "id": "S10",
+          "measure": "C3",
+          "type": "scale",
+          "scale": "method",
+          "text": "After a late shift, how often do you have a safe way to get home?",
+          "extra": [
+            "I don’t work late shifts"
           ]
         }
       ]
@@ -302,6 +222,13 @@
     {
       "title": "Pay and hours",
       "questions": [
+        {
+          "id": "SM1",
+          "measure": "C1",
+          "type": "scale",
+          "scale": "method",
+          "text": "In the last four weeks, how often was your pay correct and on time?"
+        },
         {
           "id": "S1",
           "measure": "C1",
@@ -427,6 +354,79 @@
           "help": "Please don’t name anyone or include details that could identify them."
         }
       ]
+    },
+    {
+      "title": "About you",
+      "intro": "Hospitality is one of the UK’s biggest employers, with one of its youngest and most varied workforces. These questions let us compare {venue}’s team with the industry as a whole, and check whether people in different groups have different experiences at work. Each one is optional. {venue} never sees these answers, and we only report groups of five or more.",
+      "questions": [
+        {
+          "id": "A5",
+          "measure": "Grouping",
+          "type": "single",
+          "text": "How old are you?",
+          "options": [
+            "Under 18",
+            "18 to 24",
+            "25 to 29",
+            "30 to 39",
+            "40 to 49",
+            "50 to 64",
+            "65 or over",
+            "Prefer not to say"
+          ]
+        },
+        {
+          "id": "A6",
+          "measure": "Grouping",
+          "type": "single",
+          "text": "What is your gender?",
+          "options": [
+            "Woman",
+            "Man",
+            "Non-binary",
+            "I use another term",
+            "Prefer not to say"
+          ],
+          "other": "I use another term"
+        },
+        {
+          "id": "A7",
+          "measure": "Grouping",
+          "type": "single",
+          "text": "What is your ethnic group?",
+          "help": "These are the main groups used by the census in England.",
+          "options": [
+            "Asian or Asian British",
+            "Black, Black British, Caribbean or African",
+            "Mixed or multiple ethnic groups",
+            "White",
+            "Another ethnic group",
+            "Prefer not to say"
+          ],
+          "other": "Another ethnic group"
+        },
+        {
+          "id": "A8",
+          "measure": "Grouping",
+          "type": "single",
+          "text": "What is your main role here?",
+          "options": [
+            "Front of house or waiting",
+            "Bar",
+            "Kitchen",
+            "Cleaning or kitchen porter",
+            "Supervisor or team leader",
+            "Manager",
+            "Something else",
+            "Prefer not to say"
+          ],
+          "other": "Something else"
+        }
+      ],
+      "consent": {
+        "note": "These questions are optional. Your answers on this page are only saved if you tick the box. The rest of the survey works either way.",
+        "label": "I’m happy to answer these questions. I agree that Good Measure can store and use my answers on this page, including my ethnicity, as described above."
+      }
     }
   ]
 }

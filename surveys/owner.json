@@ -37,41 +37,6 @@
       ]
     },
     {
-      "title": "Pay and hours",
-      "intro": "“Staff” means the people you counted on the previous page.",
-      "questions": [
-        { "id": "O5", "measure": "C1", "type": "money", "unit": "per hour", "source": true, "text": "What is the lowest hourly rate you pay any employee aged 21 or over, before tips?", "help": "For salaried staff, divide yearly pay by yearly contracted hours." },
-        { "id": "O9", "measure": "C1, C2", "type": "percent", "source": true, "text": "What share of staff have a guaranteed minimum number of hours in their contract?" },
-        { "id": "O8", "measure": "C1", "type": "single", "text": "Is your tips policy written down where all staff can see it?", "options": ["Yes", "Written down, but not shared with all staff", "Not written down", "We don’t take tips or service charge"] },
-        { "id": "O10", "measure": "C2", "type": "number", "unit": "days", "source": true, "text": "How many days ahead do you usually publish the rota?" },
-        { "id": "O11", "measure": "C2", "type": "single", "text": "When a shift is cancelled at short notice, what usually happens with pay?", "help": "Short notice means less than 48 hours before the shift starts.", "options": ["Staff are paid for the full shift", "Staff are paid for part of the shift", "Staff aren’t paid for it", "It varies", "We haven’t cancelled shifts at short notice"] }
-      ]
-    },
-    {
-      "title": "Safety",
-      "questions": [
-        { "id": "O12", "measure": "C3", "type": "percent", "source": true, "alts": ["No incidents or accidents recorded"], "text": "In the last 12 months, what share of staff incidents or accidents have a recorded response?", "help": "A recorded response is a written note of what was done, such as a repair, a change to training or a follow-up with the person involved." },
-        { "id": "O13", "measure": "C3", "type": "single", "text": "Do you have a written policy on harassment at work?", "options": ["Yes", "No", "It’s being written"] },
-        { "id": "O13b", "measure": "C3, C6", "type": "single", "text": "Who can staff report harassment to, other than their line manager?", "options": ["Someone outside the business, such as an HR service or helpline", "Someone else inside the business", "No one else at the moment"] },
-        { "id": "O14", "measure": "C3", "type": "multi", "text": "What do you provide for staff getting home after late shifts?", "help": "Select any that apply.", "options": ["Paid taxi", "Contribution to travel", "Agreed safe route or buddy system", "Something else", "Nothing formal", "We don’t have late shifts"], "exclusive": ["Nothing formal", "We don’t have late shifts"], "other": "Something else" }
-      ]
-    },
-    {
-      "title": "Training and development",
-      "questions": [
-        { "id": "O15", "measure": "C4", "type": "fields", "source": true, "text": "How many hours of training does a new starter get in their first month?", "help": "Include shadow shifts, induction and online modules. Leave a box blank if it doesn’t apply.", "fields": [
-          { "key": "paid", "label": "Paid training hours", "kind": "number" },
-          { "key": "unpaid", "label": "Unpaid training hours", "kind": "number" }
-        ] },
-        { "id": "O16", "measure": "C4", "type": "number", "source": true, "text": "In the last 12 months, how many staff completed any job or safety training?" },
-        { "id": "O17", "measure": "C5", "type": "number", "source": true, "text": "In the last 12 months, how many people left?", "help": "Include seasonal and agency staff who worked regular shifts." },
-        { "id": "O18", "measure": "C5", "type": "number", "source": true, "text": "In the last 12 months, how many internal promotions were there?" },
-        { "id": "O19", "measure": "C5, I3", "type": "number", "source": true, "text": "In the last 12 months, how many qualifications or courses did you pay for?" },
-        { "id": "O20", "measure": "C6", "type": "single", "text": "How often does a typical member of staff get a chance to raise issues, in a team meeting or a one-to-one?", "options": ["Every week", "Every two weeks", "Every month", "Every few months", "Rarely or never"] },
-        { "id": "O21", "measure": "C6", "type": "number", "source": true, "text": "In the last six months, how many changes did you make because staff raised them?", "followUp": { "text": "Give one example (optional)." } }
-      ]
-    },
-    {
       "title": "Your guests",
       "questions": [
         { "id": "O22", "measure": "E1", "type": "single", "text": "On average, how long does it take you to reply to a complaint?", "help": "Include complaints made in person, by email, by phone or in online reviews.", "options": ["The same day", "1 to 2 days", "3 to 7 days", "More than a week", "We don’t track this"] },
@@ -137,6 +102,41 @@
         { "id": "O49", "measure": "I6", "type": "multi", "text": "Which of these waste streams do you collect separately from general waste?", "help": "Select any that apply.", "options": ["Mixed recycling", "Glass", "Food", "Cooking oil", "None of these"], "exclusive": "None of these" },
         { "id": "O52", "measure": "I6", "type": "multi", "text": "Which environmental programmes or certifications are you part of?", "help": "Select any that apply.", "options": ["Food Made Good (Sustainable Restaurant Association)", "Green Tourism", "Planet Mark", "B Corp", "Too Good To Go", "Other", "None"], "exclusive": "None", "other": "Other" },
         { "id": "O53", "measure": "I6", "type": "single", "text": "Do you have written environmental goals, for example on energy, waste or sourcing?", "options": ["Yes", "They’re being written", "No"], "followUp": { "text": "What are they? (optional)", "when": ["Yes"] } }
+      ]
+    },
+    {
+      "title": "Training and development",
+      "questions": [
+        { "id": "O15", "measure": "C4", "type": "fields", "source": true, "text": "How many hours of training does a new starter get in their first month?", "help": "Include shadow shifts, induction and online modules. Leave a box blank if it doesn’t apply.", "fields": [
+          { "key": "paid", "label": "Paid training hours", "kind": "number" },
+          { "key": "unpaid", "label": "Unpaid training hours", "kind": "number" }
+        ] },
+        { "id": "O16", "measure": "C4", "type": "number", "source": true, "text": "In the last 12 months, how many staff completed any job or safety training?" },
+        { "id": "O17", "measure": "C5", "type": "number", "source": true, "text": "In the last 12 months, how many people left?", "help": "Include seasonal and agency staff who worked regular shifts." },
+        { "id": "O18", "measure": "C5", "type": "number", "source": true, "text": "In the last 12 months, how many internal promotions were there?" },
+        { "id": "O19", "measure": "C5, I3", "type": "number", "source": true, "text": "In the last 12 months, how many qualifications or courses did you pay for?" },
+        { "id": "O20", "measure": "C6", "type": "single", "text": "How often does a typical member of staff get a chance to raise issues, in a team meeting or a one-to-one?", "options": ["Every week", "Every two weeks", "Every month", "Every few months", "Rarely or never"] },
+        { "id": "O21", "measure": "C6", "type": "number", "source": true, "text": "In the last six months, how many changes did you make because staff raised them?", "followUp": { "text": "Give one example (optional)." } }
+      ]
+    },
+    {
+      "title": "Safety",
+      "questions": [
+        { "id": "O12", "measure": "C3", "type": "percent", "source": true, "alts": ["No incidents or accidents recorded"], "text": "In the last 12 months, what share of staff incidents or accidents have a recorded response?", "help": "A recorded response is a written note of what was done, such as a repair, a change to training or a follow-up with the person involved." },
+        { "id": "O13", "measure": "C3", "type": "single", "text": "Do you have a written policy on harassment at work?", "options": ["Yes", "No", "It’s being written"] },
+        { "id": "O13b", "measure": "C3, C6", "type": "single", "text": "Who can staff report harassment to, other than their line manager?", "options": ["Someone outside the business, such as an HR service or helpline", "Someone else inside the business", "No one else at the moment"] },
+        { "id": "O14", "measure": "C3", "type": "multi", "text": "What do you provide for staff getting home after late shifts?", "help": "Select any that apply.", "options": ["Paid taxi", "Contribution to travel", "Agreed safe route or buddy system", "Something else", "Nothing formal", "We don’t have late shifts"], "exclusive": ["Nothing formal", "We don’t have late shifts"], "other": "Something else" }
+      ]
+    },
+    {
+      "title": "Pay and hours",
+      "intro": "“Staff” means the people you counted on the first page.",
+      "questions": [
+        { "id": "O5", "measure": "C1", "type": "money", "unit": "per hour", "source": true, "text": "What is the lowest hourly rate you pay any employee aged 21 or over, before tips?", "help": "For salaried staff, divide yearly pay by yearly contracted hours." },
+        { "id": "O9", "measure": "C1, C2", "type": "percent", "source": true, "text": "What share of staff have a guaranteed minimum number of hours in their contract?" },
+        { "id": "O8", "measure": "C1", "type": "single", "text": "Is your tips policy written down where all staff can see it?", "options": ["Yes", "Written down, but not shared with all staff", "Not written down", "We don’t take tips or service charge"] },
+        { "id": "O10", "measure": "C2", "type": "number", "unit": "days", "source": true, "text": "How many days ahead do you usually publish the rota?" },
+        { "id": "O11", "measure": "C2", "type": "single", "text": "When a shift is cancelled at short notice, what usually happens with pay?", "help": "Short notice means less than 48 hours before the shift starts.", "options": ["Staff are paid for the full shift", "Staff are paid for part of the shift", "Staff aren’t paid for it", "It varies", "We haven’t cancelled shifts at short notice"] }
       ]
     },
     {
