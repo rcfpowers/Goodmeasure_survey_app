@@ -230,7 +230,7 @@ async function start() {
     const link = await resolveLink();
     if (!link) return showMessage('This link isn’t complete', 'Please use the full link or QR code you were given.');
     if (!link.ok) return showMessage('This link isn’t working', link.message || 'Please ask Good Measure for a new link.');
-    if (!link.open) return showMessage('This survey is closed', 'Thank you for your interest. This survey is no longer taking answers.');
+    if (!link.open) return showMessage(link.title || 'This survey is closed', link.message || 'Thank you for your interest. This survey is no longer taking answers.');
     state.link = link;
 
     const res = await fetchWithin(`surveys/${link.survey}.json`, 15000, { cache: 'no-cache' });

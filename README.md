@@ -89,6 +89,15 @@ A link works only while all three of these are ticked or `TRUE`:
 
 A closed link shows "This survey is closed" and the Sheet refuses anything sent from it.
 
+### Choosing how many staff surveys
+
+Each link has a `max_uses` cell on the **Links** sheet, and `uses` counts the finished responses sent with it (from this version on; partial saves don't count). A blank `max_uses` means no limit. Once `uses` reaches `max_uses`, the link shows "This link has been used" and the Sheet refuses anything else sent from it. Raise or clear the number to reopen it.
+
+There are two ways to set the number of staff responses:
+
+- **One link per person.** Select the venue row and choose **Good Measure → Create single-use staff links for selected venue…**, then enter how many (1 to 200). Each link closes after one finished survey, so nobody can answer twice. Give one link to each person and don't record who got which, so answers stay anonymous.
+- **One shared link with a cap.** Put a number in the shared staff link's `max_uses` cell, for example `7`. It closes after seven finished surveys, whoever sends them.
+
 ## Privacy notes
 
 - Staff and customer answers carry no names, emails or IP addresses. Free-text answers can still identify people, so review them before sharing anything.

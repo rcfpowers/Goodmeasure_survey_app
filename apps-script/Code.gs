@@ -16,6 +16,10 @@ const SHEETS = {
   progress: 'Progress'
 };
 
+// max_uses: blank means the link can be used any number of times; a number closes it after that
+// many finished responses. uses: finished responses so far (counted from this version on).
+const LINK_COLUMNS = ['token', 'venue_code', 'survey', 'channel', 'active', 'url', 'created_at', 'max_uses', 'uses'];
+
 const CHANNELS = {
   staff: ['staff'],
   customer: ['qr', 'entry', 'exit'],
@@ -47,6 +51,7 @@ function onOpen() {
     .createMenu('Good Measure')
     .addItem('Set up sheets', 'setup')
     .addItem('Create links for selected venue', 'createLinksForSelectedVenue')
+    .addItem('Create single-use staff links for selected venue…', 'createStaffLinksForSelectedVenue')
     .addToUi();
 }
 
@@ -63,7 +68,7 @@ function setup() {
   ensureSheet(ss, SHEETS.venues, ['code', 'name', 'open', 'notes'], [
     ['DEMO', 'Demo Venue', true, 'Example row: replace with real venues']
   ]);
-  ensureSheet(ss, SHEETS.links, ['token', 'venue_code', 'survey', 'channel', 'active', 'url', 'created_at']);
+  ensureColumns_(ensureSheet(ss, SHEETS.links, LINK_COLUMNS), LINK_COLUMNS);
   ensureSheet(ss, SHEETS.staff, FIXED_COLUMNS);
   ensureSheet(ss, SHEETS.customer, FIXED_COLUMNS);
   ensureSheet(ss, SHEETS.owner, FIXED_COLUMNS);
@@ -109,27 +114,56 @@ function surveysLive_() {
 
 function createLinksForSelectedVenue() {
   const ui = SpreadsheetApp.getUi();
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getActiveSheet();
-  if (sheet.getName() !== SHEETS.venues) return ui.alert('Select a venue row on the Venues sheet first.');
-  const row = sheet.getActiveRange().getRow();
-  if (row < 2) return ui.alert('Select a venue row (not the header) on the Venues sheet first.');
-  const code = String(sheet.getRange(row, 1).getValue()).trim();
-  if (!code) return ui.alert('That row has no venue code.');
-
-  let base = String(setting_('base_url') || '').trim();
-  if (!base || base.indexOf('YOUR-ACCOUNT') >= 0) return ui.alert('Set base_url on the Settings sheet first.');
-  if (base.slice(-1) !== '/') base += '/';
-
+  const target = selectedVenue_(ui);
+  if (!target) return;
   const plan = [['staff', 'staff'], ['owner', 'owner'], ['customer', 'qr'], ['customer', 'entry'], ['customer', 'exit']];
+  addLinks_(target, plan.map(function (p) { return { survey: p[0], channel: p[1], maxUses: '' }; }));
+  ui.alert('Created ' + plan.length + ' links for ' + target.code + ' on the Links sheet. Treat the owner link like a password.\n\n' +
+    'The staff link can be shared with everyone and used any number of times. To cap it, put a number in its max_uses cell.');
+}
+
+// One link per person: each closes after one finished response.
+function createStaffLinksForSelectedVenue() {
+  const ui = SpreadsheetApp.getUi();
+  const target = selectedVenue_(ui);
+  if (!target) return;
+  const answer = ui.prompt('Staff links for ' + target.code,
+    'How many staff links? Make one per person: each link closes once it has been used to finish the survey.',
+    ui.ButtonSet.OK_CANCEL);
+  if (answer.getSelectedButton() !== ui.Button.OK) return;
+  const count = Number(String(answer.getResponseText()).trim());
+  if (!(count >= 1 && count <= 200 && Math.floor(count) === count)) return ui.alert('Enter a whole number from 1 to 200.');
+  const wanted = [];
+  for (let i = 0; i < count; i++) wanted.push({ survey: 'staff', channel: 'staff', maxUses: 1 });
+  addLinks_(target, wanted);
+  ui.alert('Created ' + count + ' single-use staff links for ' + target.code + ' at the bottom of the Links sheet.\n\n' +
+    'Give one to each person. Don’t record who got which link, so answers stay anonymous.');
+}
+
+function selectedVenue_(ui) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getName() !== SHEETS.venues) { ui.alert('Select a venue row on the Venues sheet first.'); return null; }
+  const row = sheet.getActiveRange().getRow();
+  if (row < 2) { ui.alert('Select a venue row (not the header) on the Venues sheet first.'); return null; }
+  const code = String(sheet.getRange(row, 1).getValue()).trim();
+  if (!code) { ui.alert('That row has no venue code.'); return null; }
+  let base = String(setting_('base_url') || '').trim();
+  if (!base || base.indexOf('YOUR-ACCOUNT') >= 0) { ui.alert('Set base_url on the Settings sheet first.'); return null; }
+  if (base.slice(-1) !== '/') base += '/';
+  return { code: code, base: base };
+}
+
+function addLinks_(target, wanted) {
+  const links = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.links);
+  const header = ensureColumns_(links, LINK_COLUMNS);
   const now = new Date();
-  const rows = plan.map(function (p) {
+  const rows = wanted.map(function (w) {
     const token = Utilities.getUuid().replace(/-/g, '');
-    return [token, code, p[0], p[1], true, base + '?t=' + token, now];
+    const record = { token: token, venue_code: target.code, survey: w.survey, channel: w.channel, active: true,
+      url: target.base + '?t=' + token, created_at: now, max_uses: w.maxUses, uses: 0 };
+    return header.map(function (col) { return Object.prototype.hasOwnProperty.call(record, col) ? record[col] : ''; });
   });
-  const links = ss.getSheetByName(SHEETS.links);
-  links.getRange(links.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
-  ui.alert('Created ' + rows.length + ' links for ' + code + ' on the Links sheet. Treat the owner link like a password.');
+  links.getRange(links.getLastRow() + 1, 1, rows.length, header.length).setValues(rows);
 }
 
 // ---------- web app ----------
@@ -149,6 +183,7 @@ function doPost(e) {
     if (!surveysLive_()) return json_({ ok: false, message: 'This survey is closed.' });
     const link = findLink_(data.token);
     if (!link || !link.active) return json_({ ok: false, message: 'This link isn’t recognised or has been closed.' });
+    if (usedUp_(link)) return json_({ ok: false, message: USED_MESSAGE });
     const venue = findVenue_(link.venue_code);
     if (!venue || !venue.open) return json_({ ok: false, message: 'This survey is closed.' });
     if (!CHANNELS[link.survey] || CHANNELS[link.survey].indexOf(link.channel) < 0) return json_({ ok: false, message: 'This link is set up incorrectly.' });
@@ -169,7 +204,12 @@ function doPost(e) {
     lock.waitLock(20000);
     try {
       if (partial) return json_(saveResponse_(link, data, 'partial'));
-      if (data.type === 'response') return json_(saveResponse_(link, data, 'complete'));
+      if (data.type === 'response') {
+        if (usedUp_(findLink_(link.token))) return json_({ ok: false, message: USED_MESSAGE });
+        const result = saveResponse_(link, data, 'complete');
+        if (result.ok && result.newlyComplete) countUse_(link);
+        return json_({ ok: result.ok, id: result.id, message: result.message });
+      }
       if (data.type === 'contact') return json_(saveContacts_(link, data));
       return json_({ ok: false, message: 'Unknown request.' });
     } finally {
@@ -184,6 +224,7 @@ function doPost(e) {
 function lookupLink_(token) {
   const link = findLink_(token);
   if (!link) return { ok: false, message: 'This link isn’t recognised. Please ask Good Measure for a new one.' };
+  if (usedUp_(link)) return { ok: true, open: false, title: 'This link has been used', message: USED_MESSAGE };
   const venue = findVenue_(link.venue_code);
   if (!venue) return { ok: false, message: 'This link isn’t set up yet. Please ask Good Measure for help.' };
   return { ok: true, open: surveysLive_() && link.active && venue.open, survey: link.survey, channel: link.channel, venueName: venue.name };
@@ -208,6 +249,7 @@ function saveResponse_(link, data, status) {
   const existing = rid ? findResponseRow_(sheet, header, rid) : null;
   // Never let a late partial save overwrite a finished response.
   if (existing && existing.status === 'complete' && status === 'partial') return { ok: true, id: existing.id };
+  const newlyComplete = status === 'complete' && !(existing && existing.status === 'complete');
   const id = existing ? existing.id : Utilities.getUuid();
   const record = {
     response_id: id,
@@ -223,7 +265,7 @@ function saveResponse_(link, data, status) {
   const row = header.map(function (col) { return Object.prototype.hasOwnProperty.call(record, col) ? record[col] : ''; });
   if (existing) sheet.getRange(existing.row, 1, 1, row.length).setValues([row]);
   else sheet.appendRow(row);
-  return { ok: true, id: id };
+  return { ok: true, id: id, newlyComplete: newlyComplete };
 }
 
 function findResponseRow_(sheet, header, rid) {
@@ -278,18 +320,37 @@ function saveContacts_(link, data) {
 function findLink_(token) {
   if (!token || !TOKEN_PATTERN.test(String(token))) return null;
   const values = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.links).getDataRange().getValues();
+  const header = values[0].map(function (v) { return String(v).trim(); });
+  const maxCol = header.indexOf('max_uses');
+  const usesCol = header.indexOf('uses');
   for (let i = 1; i < values.length; i++) {
     if (String(values[i][0]) === String(token)) {
       return {
+        row: i + 1,
         token: String(values[i][0]),
         venue_code: String(values[i][1]).trim(),
         survey: String(values[i][2]).trim(),
         channel: String(values[i][3]).trim(),
-        active: truthy_(values[i][4])
+        active: truthy_(values[i][4]),
+        maxUses: maxCol < 0 ? 0 : Number(values[i][maxCol]) || 0,
+        uses: usesCol < 0 ? 0 : Number(values[i][usesCol]) || 0
       };
     }
   }
   return null;
+}
+
+const USED_MESSAGE = 'This link has already been used to finish the survey. Thank you for taking part.';
+
+function usedUp_(link) {
+  return Boolean(link) && link.maxUses > 0 && link.uses >= link.maxUses;
+}
+
+function countUse_(link) {
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEETS.links);
+  const header = ensureColumns_(sheet, LINK_COLUMNS);
+  const cell = sheet.getRange(link.row, header.indexOf('uses') + 1);
+  cell.setValue((Number(cell.getValue()) || 0) + 1);
 }
 
 function findVenue_(code) {
