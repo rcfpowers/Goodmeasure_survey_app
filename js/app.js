@@ -197,11 +197,25 @@ function savePartial() {
 
 // ---------- start-up ----------
 
+// fetch() that gives up after `ms` instead of waiting forever on a stalled connection.
+function fetchWithin(url, ms, options = {}) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => { if (controller) controller.abort(); reject(new Error('Timed out')); }, ms);
+    fetch(url, controller ? { ...options, signal: controller.signal } : options)
+      .then(resolve, reject)
+      .finally(() => clearTimeout(timer));
+  });
+}
+
 async function resolveLink() {
   const token = params.get('t');
   if (!DEMO) {
     if (!token) return null;
-    const res = await fetch(`${CONFIG.endpoint}?action=link&t=${encodeURIComponent(token)}`);
+    const url = `${CONFIG.endpoint}?action=link&t=${encodeURIComponent(token)}`;
+    let res;
+    try { res = await fetchWithin(url, 12000); }
+    catch { res = await fetchWithin(url, 12000); } // Apps Script can be slow to wake: try once more
     const link = await res.json();
     return { ...link, token };
   }
@@ -219,7 +233,7 @@ async function start() {
     if (!link.open) return showMessage('This survey is closed', 'Thank you for your interest. This survey is no longer taking answers.');
     state.link = link;
 
-    const res = await fetch(`surveys/${link.survey}.json`, { cache: 'no-cache' });
+    const res = await fetchWithin(`surveys/${link.survey}.json`, 15000, { cache: 'no-cache' });
     if (!res.ok) throw new Error('Could not load survey file');
     state.survey = await res.json();
     state.survey.sections.forEach(section => {
@@ -234,6 +248,7 @@ async function start() {
   } catch (err) {
     console.error(err);
     showMessage('Something went wrong', 'We couldn’t load the survey. Check your connection and try again.');
+    app.append(h('button', { class: 'primary', type: 'button', onclick: () => location.reload() }, 'Try again'));
   }
 }
 

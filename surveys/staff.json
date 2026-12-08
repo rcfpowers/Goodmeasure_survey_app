@@ -1,6 +1,6 @@
 {
   "id": "staff",
-  "version": "SS-0.5",
+  "version": "SS-0.6",
   "title": "Staff survey",
   "minutes": 7,
   "autosave": false,
@@ -280,6 +280,61 @@
             "No",
             "No tips here"
           ]
+        },
+        {
+          "id": "S3a",
+          "measure": "C1",
+          "type": "single",
+          "text": "As far as you know, do all the tips and service charge go to staff?",
+          "help": "This includes tips paid by card.",
+          "options": [
+            "Yes, all of it",
+            "No, the venue keeps some",
+            "Not sure"
+          ],
+          "showIf": {
+            "id": "S3",
+            "in": [
+              "Yes, it’s written down",
+              "Yes, but it isn’t written down",
+              "No"
+            ]
+          }
+        },
+        {
+          "id": "S3b",
+          "measure": "C1",
+          "type": "money",
+          "per": [
+            "Per week",
+            "Per month"
+          ],
+          "alts": [
+            "Not sure",
+            "Prefer not to say"
+          ],
+          "text": "Roughly how much do you get in tips, on top of your pay?",
+          "help": "Include cash tips and your share of card tips and service charge. Give it per week or per month, whichever you know best. This is never shown to the venue.",
+          "showIf": {
+            "id": "S3",
+            "in": [
+              "Yes, it’s written down",
+              "Yes, but it isn’t written down",
+              "No"
+            ]
+          },
+          "fallback": {
+            "when": "Not sure",
+            "key": "band",
+            "text": "Roughly how much is it in a typical week?",
+            "options": [
+              "Less than £25",
+              "£25 to £49",
+              "£50 to £99",
+              "£100 to £199",
+              "£200 or more"
+            ]
+          }
         },
         {
           "id": "S4",
