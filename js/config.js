@@ -6,7 +6,7 @@ export const CONFIG = {
 
   // The uploads web app URL: a separate Apps Script (see "Venue uploads" in README.md).
   // While empty, upload.html says uploads aren't open yet, or runs as a demo on localhost.
-  uploadEndpoint: '',
+  uploadEndpoint: 'https://script.google.com/macros/s/AKfycbx0EAXMZm8I6eiB5UvVEUbaHQgVTbDppkHKHjz31slCxjhFEdEnoqBqXJW499TOZeqC3Q/exec',
 
   // Shown wherever the surveys offer a private, confidential contact.
   privateContact: '[email or phone]',
