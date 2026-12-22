@@ -130,8 +130,6 @@ button[disabled] { opacity: 0.6; cursor: wait; }
 .check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; }
 .check input { width: 20px; height: 20px; margin-top: 3px; flex: none; accent-color: var(--orange-ink); }
 
-.note ul { margin: 0 0 10px; padding-left: 22px; }
-.note .last { margin: 0; }
 .upload-field { margin-top: 24px; }
 .upload-field > label { display: block; font-weight: 600; font-size: 19px; margin-bottom: 8px; }
 .upload-field .help { margin: 8px 0 0; }

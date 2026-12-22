@@ -25,22 +25,9 @@ const SETTINGS = [
 
 // What venues can pick on the page. Edit on the Records sheet after setup.
 const RECORDS = [
-  ['tips', 'Tips policy', 'How tips are shared, in writing', true],
-  ['conduct', 'Harassment and reporting policy', 'How staff and guests report a problem', true],
-  ['contract', 'Blank contract or written terms', 'The template, not one that has been filled in', true],
-  ['training', 'Training and induction materials', 'Checklists or plans, not individual records', true],
-  ['goals', 'Other written policies and goals', 'Such as sourcing, waste, energy or community', true],
-  ['menus', 'Menus and prices', 'Including alcohol-free drinks', true],
-  ['entry', 'Booking and entry terms', 'Door policy, deposits, minimum spend', true],
-  ['access', 'Access information', '', true],
-  ['events', 'Events and regular groups', 'Last 90 days, with attendance if you keep it', true],
-  ['hire', 'Private hire and membership terms', '', true],
-  ['suppliers', 'Spend by supplier', 'Last 90 days, with where each one is based. Hide bank details', true],
-  ['payment', 'Supplier payment terms', 'Hide bank details', true],
-  ['energy', 'Energy and water bills', 'Last 12 months. Hide bank details', true],
-  ['waste', 'Waste collection records', 'Last 12 months', true],
-  ['covers', 'Covers or opening hours', 'Totals only', true],
-  ['other', 'Something else your assessor asked for', '', true]
+  ['bookings', 'Booking data', 'Last three months. Totals are enough: bookings and covers by day and time, party sizes, returning guests', true],
+  ['google', 'Google Business Profile figures and reviews', 'Last three months. Screenshots or a PDF are fine', true],
+  ['menus', 'Old menus', 'Menus, drinks lists or price lists from the last year or two', true]
 ];
 
 // The only file types accepted. Old .doc/.xls and macro files (.docm/.xlsm) are left out because they can carry code.
@@ -60,6 +47,7 @@ const TOKEN_PATTERN = /^[a-f0-9]{64}$/;
 const UPLOAD_ID_PATTERN = /^[a-f0-9-]{16,40}$/i;
 const ATTEMPTS_PER_10_MIN = 80;
 const EMAIL_GAP_SECS = 900;
+const MAX_CONTACTS = 5;
 
 // ---------- spreadsheet menu and setup ----------
 
@@ -100,6 +88,9 @@ function createUploadLink() {
   if (!venue) return ui.alert('That row has no venue code.');
   if (!venue.open) return ui.alert('Tick "open" for ' + venue.code + ' first.');
   if (!venue.signed) return ui.alert('Tick "letter_signed" once both sides have signed the data letter. Uploads stay closed until then.');
+  const emails = splitEmails_(venue.contact);
+  if (emails.bad.length) return ui.alert('Check contact_email. This isn’t an email address: ' + emails.bad.join(', ') + '\n\nPut a comma between addresses.');
+  if (emails.good.length > MAX_CONTACTS) return ui.alert('contact_email can hold up to ' + MAX_CONTACTS + ' addresses.');
   let base = String(setting_('base_url')).trim();
   if (!/^https:\/\//.test(base)) return ui.alert('Set base_url on the Settings sheet first. It must start with https://');
   if (base.slice(-1) !== '/') base += '/';
@@ -183,7 +174,6 @@ function describe_(access) {
 function receive_(access, data) {
   const link = access.link;
   if (!withinRateLimit_(link.token)) return { ok: false, message: 'Too many files at once. Please wait ten minutes and try again.' };
-  if (data.confirmed !== true) return { ok: false, message: 'Please confirm that names and personal details have been removed.' };
   const uploadId = String(data.uploadId || '');
   if (!UPLOAD_ID_PATTERN.test(uploadId)) return { ok: false, message: 'Something was missing. Please refresh the page and try again.' };
   const record = activeRecords_().filter(function (r) { return r.key === data.record; })[0];
@@ -266,8 +256,8 @@ function release_(token) {
 
 // One email per burst of uploads, so the venue's contact notices anything they didn't expect.
 function tellVenue_(access, record) {
-  const to = access.venue.contact;
-  if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(to)) return;
+  const to = splitEmails_(access.venue.contact).good.slice(0, MAX_CONTACTS).join(',');
+  if (!to) return;
   const cache = CacheService.getScriptCache();
   const key = 'mail_' + access.venue.code;
   if (cache.get(key)) return;
@@ -284,6 +274,13 @@ function tellVenue_(access, record) {
   } catch (err) {
     console.error(err); // The file is already safe; a failed email shouldn't tell the sender otherwise.
   }
+}
+
+// contact_email can hold several addresses, separated by commas, semicolons or new lines.
+function splitEmails_(text) {
+  const all = String(text || '').split(/[,;\n]+/).map(function (t) { return t.trim(); }).filter(Boolean);
+  const valid = function (t) { return /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(t); };
+  return { good: all.filter(valid), bad: all.filter(function (t) { return !valid(t); }) };
 }
 
 // ---------- lookups ----------

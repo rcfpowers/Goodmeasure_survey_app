@@ -13,8 +13,8 @@ const DEMO_INFO = {
   ok: true, venueName: 'Demo Venue', closes: '5 January 2027', deleteBy: '31 March 2027', maxMb: 10,
   types: ['pdf', 'docx', 'xlsx', 'csv', 'jpg', 'jpeg', 'png', 'heic'],
   records: [
-    { key: 'menus', label: 'Menus and prices', help: 'Including alcohol-free drinks' },
-    { key: 'energy', label: 'Energy and water bills', help: 'Last 12 months. Hide bank details' }
+    { key: 'bookings', label: 'Booking data', help: 'Last three months. Totals are enough' },
+    { key: 'menus', label: 'Old menus', help: 'Menus, drinks lists or price lists from the last year or two' }
   ]
 };
 
@@ -103,7 +103,6 @@ function render(info) {
     drawQueue();
   } });
   const list = h('ul', { class: 'files' });
-  const confirm = h('input', { type: 'checkbox', id: 'confirm', onchange: clearError });
   const error = h('p', { class: 'error', role: 'alert', hidden: true });
   const status = h('p', { class: 'muted', role: 'status' });
   const button = h('button', { type: 'submit', class: 'primary' }, 'Send files');
@@ -136,10 +135,9 @@ function render(info) {
     if (queue.length > MAX_AT_ONCE) return showError(`Please send up to ${MAX_AT_ONCE} files at a time.`);
     const problem = queue.map(item => problemWith(item.file)).find(Boolean);
     if (problem) return showError(problem);
-    if (!confirm.checked) { confirm.focus(); return showError('Please check the files and tick the box before sending.'); }
 
     sending = true;
-    [button, select, input, confirm].forEach(el => { el.disabled = true; });
+    [button, select, input].forEach(el => { el.disabled = true; });
     const record = info.records.find(r => r.key === select.value);
     const total = queue.length;
     let done = 0;
@@ -151,7 +149,8 @@ function render(info) {
       drawQueue();
       try {
         const content = await readFile(item.file);
-        const result = await post({ type: 'upload', uploadId: item.id, record: record.key, name: item.file.name, confirmed: true, content }, 300000);
+        const result = await post({ type: 'upload', uploadId: item.id, record: record.key, name: item.file.name, content,
+          confirmed: true /* only read by the first version of the script; safe to remove once it's replaced */ }, 300000);
         if (!result.ok) throw Object.assign(new Error('Refused'), { shown: result.message });
         queue = queue.filter(other => other !== item);
         sentPanel.hidden = false;
@@ -166,7 +165,7 @@ function render(info) {
       drawQueue();
     }
     sending = false;
-    [button, select, input, confirm].forEach(el => { el.disabled = false; });
+    [button, select, input].forEach(el => { el.disabled = false; });
     const sent = total - queue.length;
     status.textContent = sent ? `${sent} ${sent === 1 ? 'file' : 'files'} sent. Thank you.` : '';
     if (queue.length) {
@@ -178,7 +177,6 @@ function render(info) {
     input.value = '';
     select.value = '';
     help.textContent = '';
-    confirm.checked = false;
   }
 
   window.addEventListener('beforeunload', event => { if (sending) event.preventDefault(); });
@@ -188,18 +186,11 @@ function render(info) {
     h('h1', { text: `Send files for ${info.venueName}` }),
     h('p', { text: 'Files go straight to Good Measure’s private folder. Anyone with this link can send files, but nobody can use it to see them. You don’t need an account.' }),
     h('p', { class: 'muted', text: `This link closes on ${info.closes}.${info.deleteBy ? ` We delete your files by ${info.deleteBy}.` : ''}` }),
-    h('div', { class: 'note' },
-      h('h3', { text: 'Please don’t send' }),
-      h('ul', {},
-        h('li', { text: 'payroll, payslips, or rotas and hours for individual people' }),
-        h('li', { text: 'incident, complaint or door logs' }),
-        h('li', { text: 'signed contracts, booking lists or bank details' })),
-      h('p', { class: 'last', text: 'We’ll look at these with you on screen instead, and keep only the figures.' })),
+    h('p', { class: 'note', text: 'Please send only what’s on the list below. If a file includes names or contact details, we’ll remove them on our side.' }),
     h('form', { novalidate: true, onsubmit: send },
       h('div', { class: 'upload-field' }, h('label', { for: 'record' }, 'What are you sending?'), select, help),
       h('div', { class: 'upload-field' }, h('label', { for: 'files' }, 'Choose files'), input,
         h('p', { class: 'help', id: 'files-help', text: `PDF, Word (.docx), Excel (.xlsx), CSV or photos. Up to ${info.maxMb} MB each, ${MAX_AT_ONCE} at a time.` }), list),
-      h('label', { class: 'check', for: 'confirm' }, confirm, h('span', { text: 'I’ve checked these files, and removed names and personal details.' })),
       error,
       h('div', { class: 'actions' }, status, button)),
     sentPanel

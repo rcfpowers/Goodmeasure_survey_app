@@ -122,19 +122,19 @@ Use a Good Measure Workspace account, not a personal Gmail.
 
 ### Make a venue's link
 
-1. On **Venues**, add the code (use the same one as in the surveys), name and `contact_email`. Tick `open`, and tick `letter_signed` once both sides have signed the data letter. Uploads stay closed until it's ticked.
+1. On **Venues**, add the code (use the same one as in the surveys), name and `contact_email` (up to five addresses, separated by commas). Tick `open`, and tick `letter_signed` once both sides have signed the data letter and the data sharing agreement (files can include names). Uploads stay closed until it's ticked.
 2. Select the row and choose **Good Measure → Create upload link for selected venue…**, then enter how many days it stays open (1 to 60). Making a new link closes the venue's earlier one.
 3. Send the link to the venue's contact, who can share it with whoever holds the files.
 
-The list of things venues can send is on the **Records** sheet. Don't add payroll, individual rotas, incident logs or anything else that needs names: those are looked at on screen.
+The list of things venues can send is on the **Records** sheet: booking data, Google Business Profile figures and reviews, and old menus. Edit it there to change what the page asks for; no redeploy is needed. Payroll, individual rotas and incident logs are still looked at on screen.
 
 ### What protects it
 
 - Each link carries a random 64-character code after a `#`, so browsers never send it to the web host. It works for one venue, expires, and accepts a set number of files (`max_files_per_link`, 60 to start).
 - To close uploads, untick `active` for one link, `open` for a venue, or `uploads_live` for everything. A blank or missing value counts as closed.
 - PDF, .docx, .xlsx, CSV and photos only, up to 10 MB each. The script checks a file's contents as well as its name, and turns away common macro files.
-- The venue's contact is emailed when files start arriving (at most once every 15 minutes), so they notice anything unexpected.
-- **Uploads** logs every file. Tick `checked` once someone has looked at it for names and moved or deleted it.
+- The venue's contacts are emailed when files start arriving (at most once every 15 minutes), so they notice anything unexpected.
+- **Uploads** logs every file. Venues aren't asked to remove names, and the page tells them we will. Tick `checked` once names and contact details have been removed and the original deleted.
 
 ### What it can't do
 
