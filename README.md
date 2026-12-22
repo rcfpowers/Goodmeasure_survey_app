@@ -6,12 +6,15 @@ The staff, customer and owner surveys for the Founding thirty pilot. The survey 
 venue-surveys/
 ├── index.html          the survey app (one page; the link decides which survey)
 ├── qr.html             makes printable QR codes for guest links
+├── upload.html         lets a venue's team send files (see "Venue uploads")
 ├── css/style.css
 ├── js/config.js        settings for this deployment: edit before publishing
 ├── js/app.js           renders the surveys and sends answers
 ├── js/qr.js
+├── js/upload.js        the upload page
 ├── surveys/            the questions: staff.json, customer.json, owner.json
-└── apps-script/Code.gs the Google Sheets back end (not used by the website itself)
+├── apps-script/Code.gs the Google Sheets back end (not used by the website itself)
+└── apps-script-uploads/ the separate back end for uploads: Code.gs and appsscript.json
 ```
 
 ## How it works
@@ -98,6 +101,48 @@ There are two ways to set the number of staff responses:
 - **One link per person.** Select the venue row and choose **Good Measure → Create single-use staff links for selected venue…**, then enter how many (1 to 200). Each link closes after one finished survey, so nobody can answer twice. Give one link to each person and don't record who got which, so answers stay anonymous.
 - **One shared link with a cap.** Put a number in the shared staff link's `max_uses` cell, for example `7`. It closes after seven finished surveys, whoever sends them.
 
+## Venue uploads
+
+`upload.html` lets anyone on a venue's team send files with one link and no account. Files go into that venue's folder in Google Drive. The link can only send: nothing in the page or its back end lists, opens or returns a file.
+
+Uploads have their own spreadsheet and Apps Script, apart from the surveys. The survey script can reach spreadsheets but no other Drive files, and the uploads script can only reach files and folders it made itself.
+
+### Set it up (once)
+
+Use a Good Measure Workspace account, not a personal Gmail.
+
+1. Create a new Google Sheet, for example "Venue uploads – log". Share it only with named assessors: anyone who can open it can see the links.
+2. Open **Extensions → Apps Script**. Replace the sample code with `apps-script-uploads/Code.gs`.
+3. Open **Project Settings** (the cog), tick **Show "appsscript.json" manifest file in editor**, go back to the editor and replace that file with `apps-script-uploads/appsscript.json`. Do this before running anything: it is what limits the script's access to Drive. Save both files.
+4. Run `setup` once and allow the permissions. Google should ask for **only the specific Drive files you use with this app**. If it asks to see all of your Drive files, stop and check step 3.
+5. In Drive, move the new **Venue uploads** folder from My Drive into a shared drive whose members are only named assessors.
+6. On the **Settings** sheet, set `base_url` (where these pages are published, ending in `/`) and `delete_by`.
+7. **Deploy → New deployment → Web app**, **Execute as: Me**, **Who has access: Anyone**. Put the `/exec` URL in `uploadEndpoint` in `js/config.js` and publish the site.
+8. Test it: make a link for a test venue, send a small PDF and one close to 10 MB, and check both arrive in the shared drive and open properly.
+
+### Make a venue's link
+
+1. On **Venues**, add the code (use the same one as in the surveys), name and `contact_email`. Tick `open`, and tick `letter_signed` once both sides have signed the data letter. Uploads stay closed until it's ticked.
+2. Select the row and choose **Good Measure → Create upload link for selected venue…**, then enter how many days it stays open (1 to 60). Making a new link closes the venue's earlier one.
+3. Send the link to the venue's contact, who can share it with whoever holds the files.
+
+The list of things venues can send is on the **Records** sheet. Don't add payroll, individual rotas, incident logs or anything else that needs names: those are looked at on screen.
+
+### What protects it
+
+- Each link carries a random 64-character code after a `#`, so browsers never send it to the web host. It works for one venue, expires, and accepts a set number of files (`max_files_per_link`, 60 to start).
+- To close uploads, untick `active` for one link, `open` for a venue, or `uploads_live` for everything. A blank or missing value counts as closed.
+- PDF, .docx, .xlsx, CSV and photos only, up to 10 MB each. The script checks a file's contents as well as its name, and turns away common macro files.
+- The venue's contact is emailed when files start arriving (at most once every 15 minutes), so they notice anything unexpected.
+- **Uploads** logs every file. Tick `checked` once someone has looked at it for names and moved or deleted it.
+
+### What it can't do
+
+- It can't tell who sent a file. Anyone with the link can send one, including the wrong one.
+- It doesn't virus-scan. Preview files in Drive before downloading them, and don't open anything unexpected.
+- Whoever controls this website could change where files go. Keep two-step sign-in on for the GitHub account that publishes it, and for the Google account that owns the script.
+- Deleting is manual: move files to the trash, then empty the shared drive's trash. Clear the matching `original_name` cells on **Uploads** too, as file names can contain people's names.
+
 ## Privacy notes
 
 - Staff and customer answers carry no names, emails or IP addresses. Free-text answers can still identify people, so review them before sharing anything.
@@ -112,4 +157,3 @@ There are two ways to set the number of staff responses:
 
 - A summary tab that turns answers into each measure's figures and hides groups under five.
 - The guest follow-up form (F1 to F8) sent at 30 and 90 days.
-- An optional upload area for venues that choose the records route.

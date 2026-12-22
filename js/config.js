@@ -4,6 +4,10 @@ export const CONFIG = {
   // demo mode sends nothing and accepts links like ?s=staff&v=Demo%20Venue for testing.
   endpoint: 'https://script.google.com/macros/s/AKfycbyhCs_corN5JoZ74XQw63CszzvcKOsHcEVzIhTrXCktt53eXNKV-cQScpiUxDm64wFe/exec',
 
+  // The uploads web app URL: a separate Apps Script (see "Venue uploads" in README.md).
+  // While empty, upload.html says uploads aren't open yet, or runs as a demo on localhost.
+  uploadEndpoint: '',
+
   // Shown wherever the surveys offer a private, confidential contact.
   privateContact: '[email or phone]',
 

@@ -130,6 +130,16 @@ button[disabled] { opacity: 0.6; cursor: wait; }
 .check { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; }
 .check input { width: 20px; height: 20px; margin-top: 3px; flex: none; accent-color: var(--orange-ink); }
 
+.note ul { margin: 0 0 10px; padding-left: 22px; }
+.note .last { margin: 0; }
+.upload-field { margin-top: 24px; }
+.upload-field > label { display: block; font-weight: 600; font-size: 19px; margin-bottom: 8px; }
+.upload-field .help { margin: 8px 0 0; }
+input[type="file"] { font: inherit; width: 100%; background: #fff; border: 1px solid var(--muted); border-radius: 8px; padding: 10px 12px; }
+.files { list-style: none; margin: 12px 0 0; padding: 0; }
+.files li { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+.files li span:last-child { flex: none; max-width: 50%; text-align: right; margin: 0; }
+
 details { margin-top: 28px; }
 pre { white-space: pre-wrap; word-break: break-word; background: #fff; border: 1px solid var(--rule); padding: 12px; font-size: 13px; }
 

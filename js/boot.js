@@ -25,7 +25,7 @@
   // A script that can't run at all (for example a very old phone browser) shows up here.
   window.addEventListener('error', function (event) {
     if (event && event.filename && event.filename.indexOf('/js/') < 0) return;
-    show('This browser can’t open the survey', 'Please update your browser, or open the link in Chrome or Safari.');
+    show('This browser can’t open this page', 'Please update your browser, or open the link in Chrome or Safari.');
   });
 
   setTimeout(function () {
