@@ -6,6 +6,7 @@ const app = document.getElementById('app');
 const LOCAL = ['localhost', '127.0.0.1'].includes(location.hostname);
 const DEMO = LOCAL && !CONFIG.uploadEndpoint;
 const MAX_AT_ONCE = 10;
+const MAX_TITLE = 60;
 // The code sits after "#", so the browser never sends it to the web host.
 const token = new URLSearchParams(location.hash.slice(1)).get('t') || '';
 
@@ -14,7 +15,8 @@ const DEMO_INFO = {
   types: ['pdf', 'docx', 'xlsx', 'csv', 'jpg', 'jpeg', 'png', 'heic'],
   records: [
     { key: 'bookings', label: 'Booking data', help: 'Last three months. Totals are enough' },
-    { key: 'menus', label: 'Old menus', help: 'Menus, drinks lists or price lists from the last year or two' }
+    { key: 'menus', label: 'Old menus', help: 'Menus, drinks lists or price lists from the last year or two' },
+    { key: 'other', label: 'Other', help: 'For example a tips policy, training checklist or events list', askTitle: true }
   ]
 };
 
@@ -93,9 +95,16 @@ function render(info) {
 
   const help = h('p', { class: 'help', id: 'record-help' });
   const select = h('select', { id: 'record', 'aria-describedby': 'record-help', onchange: () => {
-    help.textContent = info.records.find(r => r.key === select.value)?.help || '';
+    const record = info.records.find(r => r.key === select.value);
+    help.textContent = record?.help || '';
+    titleField.hidden = !record?.askTitle;
     clearError();
   } }, h('option', { value: '' }, 'Choose one'), info.records.map(r => h('option', { value: r.key }, r.label)));
+
+  // Shown only for "Other", so we know what the file is.
+  const title = h('input', { type: 'text', id: 'title', maxlength: MAX_TITLE, autocomplete: 'off', 'aria-describedby': 'title-help', oninput: () => clearError() });
+  const titleField = h('div', { class: 'upload-field', hidden: true }, h('label', { for: 'title' }, 'Give it a title'), title,
+    h('p', { class: 'help', id: 'title-help', text: 'A few words saying what it is. Send different things separately, so each gets its own title.' }));
 
   const input = h('input', { type: 'file', id: 'files', multiple: true, 'aria-describedby': 'files-help', accept: info.types.map(t => `.${t}`).join(','), onchange: () => {
     clearError();
@@ -131,14 +140,16 @@ function render(info) {
     if (sending) return;
     clearError();
     if (!select.value) { select.focus(); return showError('Choose what you’re sending.'); }
+    const record = info.records.find(r => r.key === select.value);
+    const titleText = record.askTitle ? title.value.trim() : '';
+    if (record.askTitle && !titleText) { title.focus(); return showError('Give it a title, so we know what it is.'); }
     if (!queue.length) { input.focus(); return showError('Choose at least one file.'); }
     if (queue.length > MAX_AT_ONCE) return showError(`Please send up to ${MAX_AT_ONCE} files at a time.`);
     const problem = queue.map(item => problemWith(item.file)).find(Boolean);
     if (problem) return showError(problem);
 
     sending = true;
-    [button, select, input].forEach(el => { el.disabled = true; });
-    const record = info.records.find(r => r.key === select.value);
+    [button, select, title, input].forEach(el => { el.disabled = true; });
     const total = queue.length;
     let done = 0;
     let lastProblem = '';
@@ -149,12 +160,12 @@ function render(info) {
       drawQueue();
       try {
         const content = await readFile(item.file);
-        const result = await post({ type: 'upload', uploadId: item.id, record: record.key, name: item.file.name, content,
+        const result = await post({ type: 'upload', uploadId: item.id, record: record.key, title: titleText, name: item.file.name, content,
           confirmed: true /* only read by the first version of the script; safe to remove once it's replaced */ }, 300000);
         if (!result.ok) throw Object.assign(new Error('Refused'), { shown: result.message });
         queue = queue.filter(other => other !== item);
         sentPanel.hidden = false;
-        sentList.append(h('li', {}, h('span', { text: item.file.name }), h('span', { class: 'muted', text: record.label })));
+        sentList.append(h('li', {}, h('span', { text: item.file.name }), h('span', { class: 'muted', text: titleText || record.label })));
       } catch (err) {
         console.error(err);
         item.failed = true;
@@ -165,7 +176,7 @@ function render(info) {
       drawQueue();
     }
     sending = false;
-    [button, select, input].forEach(el => { el.disabled = false; });
+    [button, select, title, input].forEach(el => { el.disabled = false; });
     const sent = total - queue.length;
     status.textContent = sent ? `${sent} ${sent === 1 ? 'file' : 'files'} sent. Thank you.` : '';
     if (queue.length) {
@@ -177,6 +188,8 @@ function render(info) {
     input.value = '';
     select.value = '';
     help.textContent = '';
+    title.value = '';
+    titleField.hidden = true;
   }
 
   window.addEventListener('beforeunload', event => { if (sending) event.preventDefault(); });
@@ -186,9 +199,10 @@ function render(info) {
     h('h1', { text: `Send files for ${info.venueName}` }),
     h('p', { text: 'Files go straight to Good Measure’s private folder. Anyone with this link can send files, but nobody can use it to see them. You don’t need an account.' }),
     h('p', { class: 'muted', text: `This link closes on ${info.closes}.${info.deleteBy ? ` We delete your files by ${info.deleteBy}.` : ''}` }),
-    h('p', { class: 'note', text: 'Please send only what’s on the list below. If a file includes names or contact details, we’ll remove them on our side.' }),
+    h('p', { class: 'note', text: 'Please send only what we’ve asked you for. If a file includes names or contact details, we’ll remove them on our side.' }),
     h('form', { novalidate: true, onsubmit: send },
       h('div', { class: 'upload-field' }, h('label', { for: 'record' }, 'What are you sending?'), select, help),
+      titleField,
       h('div', { class: 'upload-field' }, h('label', { for: 'files' }, 'Choose files'), input,
         h('p', { class: 'help', id: 'files-help', text: `PDF, Word (.docx), Excel (.xlsx), CSV or photos. Up to ${info.maxMb} MB each, ${MAX_AT_ONCE} at a time.` }), list),
       error,

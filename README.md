@@ -126,7 +126,7 @@ Use a Good Measure Workspace account, not a personal Gmail.
 2. Select the row and choose **Good Measure → Create upload link for selected venue…**, then enter how many days it stays open (1 to 60). Making a new link closes the venue's earlier one.
 3. Send the link to the venue's contact, who can share it with whoever holds the files.
 
-The list of things venues can send is on the **Records** sheet: booking data, Google Business Profile figures and reviews, and old menus. Edit it there to change what the page asks for; no redeploy is needed. Payroll, individual rotas and incident logs are still looked at on screen.
+The list of things venues can send is on the **Records** sheet: booking data, Google Business Profile figures and reviews, old menus, and **Other**. Anyone who picks Other (the row whose `key` is `other`) has to give a title, which goes in the saved file's name and on **Uploads**. Edit the list there to change what the page asks for; no redeploy is needed. Payroll, individual rotas and incident logs are still looked at on screen.
 
 ### What protects it
 
@@ -141,7 +141,7 @@ The list of things venues can send is on the **Records** sheet: booking data, Go
 - It can't tell who sent a file. Anyone with the link can send one, including the wrong one.
 - It doesn't virus-scan. Preview files in Drive before downloading them, and don't open anything unexpected.
 - Whoever controls this website could change where files go. Keep two-step sign-in on for the GitHub account that publishes it, and for the Google account that owns the script.
-- Deleting is manual: move files to the trash, then empty the shared drive's trash. Clear the matching `original_name` cells on **Uploads** too, as file names can contain people's names.
+- Deleting is manual: move files to the trash, then empty the shared drive's trash. Clear the matching `original_name`, `record` and `saved_name` cells on **Uploads** too if they hold anything personal, as file names and titles can contain people's names.
 
 ## Privacy notes
 

@@ -27,8 +27,13 @@ const SETTINGS = [
 const RECORDS = [
   ['bookings', 'Booking data', 'Last three months. Totals are enough: bookings and covers by day and time, party sizes, returning guests', true],
   ['google', 'Google Business Profile figures and reviews', 'Last three months. Screenshots or a PDF are fine', true],
-  ['menus', 'Old menus', 'Menus, drinks lists or price lists from the last year or two', true]
+  ['menus', 'Old menus', 'Menus, drinks lists or price lists from the last year or two', true],
+  ['other', 'Other', 'For example a tips policy, training checklist, events list, access information or booking terms', true]
 ];
+
+// Senders who pick this one are asked to say what the file is.
+const OTHER_KEY = 'other';
+const MAX_TITLE = 60;
 
 // The only file types accepted. Old .doc/.xls and macro files (.docm/.xlsm) are left out because they can carry code.
 const TYPES = {
@@ -167,7 +172,7 @@ function describe_(access) {
     deleteBy: String(setting_('delete_by') || ''),
     maxMb: maxMb_(),
     types: Object.keys(TYPES),
-    records: activeRecords_().map(function (r) { return { key: r.key, label: r.label, help: r.help }; })
+    records: activeRecords_().map(function (r) { return { key: r.key, label: r.label, help: r.help, askTitle: r.key === OTHER_KEY }; })
   };
 }
 
@@ -178,6 +183,9 @@ function receive_(access, data) {
   if (!UPLOAD_ID_PATTERN.test(uploadId)) return { ok: false, message: 'Something was missing. Please refresh the page and try again.' };
   const record = activeRecords_().filter(function (r) { return r.key === data.record; })[0];
   if (!record) return { ok: false, message: 'Please choose what the file is.' };
+  const isOther = record.key === OTHER_KEY;
+  const title = isOther ? clean_(String(data.title || '').slice(0, MAX_TITLE)) : '';
+  if (isOther && !title) return { ok: false, message: 'Please give the file a title.' };
 
   const originalName = String(data.name || '').slice(0, 150);
   const ext = (originalName.match(/\.([a-z0-9]{1,5})$/i) || ['', ''])[1].toLowerCase();
@@ -194,8 +202,8 @@ function receive_(access, data) {
   if (!place.ok || place.already) return place;
 
   const now = new Date();
-  // The saved name is ours, never the sender's; theirs is kept in the log only.
-  const savedName = [access.venue.code, record.label, Utilities.formatDate(now, 'Europe/London', 'yyyy-MM-dd HHmm'), uploadId.slice(0, 8)]
+  // The saved name is ours, not the sender's file name, which is kept in the log only. A title for "Other" is added with symbols removed.
+  const savedName = [access.venue.code, record.label + (title ? ' ' + title : ''), Utilities.formatDate(now, 'Europe/London', 'yyyy-MM-dd HHmm'), uploadId.slice(0, 8)]
     .join(' - ').replace(/[^\w \-]/g, '') + '.' + ext;
   let file;
   try {
@@ -207,7 +215,7 @@ function receive_(access, data) {
   }
   withLock_(function () {
     appendRecord_(SHEETS.uploads, {
-      upload_id: uploadId, received_at: now, venue_code: access.venue.code, record: record.label,
+      upload_id: uploadId, received_at: now, venue_code: access.venue.code, record: record.label + (title ? ': ' + title : ''),
       original_name: clean_(originalName), saved_name: savedName, size_kb: Math.ceil(bytes.length / 1024),
       drive_file_id: file.id, checked: false
     });
@@ -258,6 +266,8 @@ function release_(token) {
 function tellVenue_(access, record) {
   const to = splitEmails_(access.venue.contact).good.slice(0, MAX_CONTACTS).join(',');
   if (!to) return;
+  // The title is left out: anyone with the link can write it, and this email comes from Good Measure.
+  const what = record.key === OTHER_KEY ? 'a file marked “' + record.label + '”' : record.label;
   const cache = CacheService.getScriptCache();
   const key = 'mail_' + access.venue.code;
   if (cache.get(key)) return;
@@ -267,7 +277,7 @@ function tellVenue_(access, record) {
       to: to,
       name: 'Good Measure',
       subject: 'Files received for ' + access.venue.name,
-      body: 'Hello,\n\nSomeone has just used ' + access.venue.name + '’s Good Measure upload link to send: ' + record.label +
+      body: 'Hello,\n\nSomeone has just used ' + access.venue.name + '’s Good Measure upload link to send: ' + what +
         '.\n\nThis email covers everything sent in the next 15 minutes, so you may not get one for every file. ' +
         'If you weren’t expecting this, or something was sent by mistake, reply to this email and we’ll close the link and delete it.\n\nGood Measure'
     });
